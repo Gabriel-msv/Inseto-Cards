@@ -12,7 +12,6 @@
   const gs = () => window.gsap;
   let activePointer = null;
   let renderWrapped = false;
-  let attackWrapped = false;
 
   const layer = () => {
     let node = $('#fxLayer');
@@ -186,7 +185,7 @@
   }
 
   function wrapAttackAction() {
-    if (attackWrapped || typeof window.attack !== 'function') return;
+    if (typeof window.attack !== 'function' || window.attack.__cinemaAttack) return;
     const original = window.attack;
     const wrapped = function (pi, attacker, target, ...rest) {
       if (!reduced() && attacker && target) {
@@ -198,7 +197,6 @@
     };
     wrapped.__cinemaAttack = true;
     window.attack = wrapped;
-    attackWrapped = true;
   }
 
   function wrapSellAction() {
@@ -333,7 +331,8 @@
     wrapRenderForDepartures();
     wrapAttackAction();
     installPointerCinematics();
-    $$('.card').forEach(card => { g.set(card, { transformPerspective: 1100, transformStyle: 'preserve-3d' }); });
+    setInterval(wrapAttackAction, 350); // o multiplayer pode substituir attack ao conectar; reaplica o wrapper visual.
+    $('.card').forEach(card => { g.set(card, { transformPerspective: 1100, transformStyle: 'preserve-3d' }); });
     document.documentElement.classList.add('cinematics-ready');
   }
 
