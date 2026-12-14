@@ -182,10 +182,6 @@ function buildGate() {
     activate('mpSoloBtn', 'mpPanelSolo');
   });
 
-  document.getElementById('mpRulesBtn')?.addEventListener('click', () => {
-    if (typeof rules === 'function') rules();
-  });
-
   // Enter nos campos do menu aciona o botão correspondente.
   document.getElementById('mpCreatePass')?.addEventListener('keydown', e => {
     if (e.key === 'Enter') document.getElementById('mpCreateBtn')?.click();
