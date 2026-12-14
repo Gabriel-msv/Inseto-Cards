@@ -274,7 +274,7 @@ function hasAvailableMove(pi) {
   if (!p.front && p.bank.some(x => x && x.root <= 0)) return true;
   const movable = [p.front, ...p.bank].filter(c => c && insect(c) && c.root <= 0);
   if (movable.length >= 2) return true;
-  if ([p.front, ...p.bank].some(c => c && c.root <= 0 && c.hp >= c.maxHp && !CARDS[c.key].type)) return true;
+  if (p.hand.length < handLimit(pi) && [p.front, ...p.bank].some(c => c && c.root <= 0 && c.hp >= c.maxHp && !CARDS[c.key].type)) return true;
   return p.hand.some(c => {
     const d = CARDS[c.key];
     return c && d && !d.type && d.cost <= p.leaves && (!p.front || p.bank.some(x => !x));
