@@ -2258,3 +2258,162 @@ html,body{background:#080d0a!important;color:var(--night-text)!important}
   .center-actions { gap: 4px !important; padding: 5px 7px !important; }
   .center-actions .action { font-size: 9px !important; padding: 4px !important; }
 }
+
+
+
+/* =====================================================================
+   INSETO CARDS 3.5.0 — CINEMATIC CARD PHYSICS
+   Camadas 3D, parallax, brilho especular sólido e feedback por ação.
+   Sem imagens decorativas sobre a arte das cartas e sem degradês.
+   ===================================================================== */
+html.cinematics-ready .card {
+  position: relative;
+  transform-style: preserve-3d;
+  transform-origin: 50% 55%;
+  backface-visibility: hidden;
+  will-change: transform;
+  perspective: 1100px;
+  isolation: isolate;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+html.cinematics-ready .card-art-wrap {
+  transform: translateZ(18px);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+html.cinematics-ready .card-art {
+  transform: translateZ(12px) scale(1.025);
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+html.cinematics-ready .card-cost {
+  transform: translateZ(34px);
+  text-shadow: 0 2px 4px #000;
+}
+html.cinematics-ready .card-body {
+  transform: translateZ(12px);
+  transform-style: preserve-3d;
+}
+html.cinematics-ready .card-footer {
+  transform: translateZ(30px);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  box-shadow: 0 -3px 0 rgba(0,0,0,.2);
+}
+html.cinematics-ready .card-name,
+html.cinematics-ready .card-stats {
+  transform: translateZ(8px);
+}
+html.cinematics-ready .card-effects,
+html.cinematics-ready .equipment-preview,
+html.cinematics-ready .effect-counter {
+  transform: translateZ(38px);
+  transform-style: preserve-3d;
+}
+html.cinematics-ready .card::before {
+  content: "";
+  position: absolute;
+  z-index: 12;
+  top: -35%;
+  left: -75%;
+  width: 38%;
+  height: 170%;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(255,255,230,.18);
+  transform: translateZ(48px) rotate(24deg);
+  mix-blend-mode: screen;
+}
+html.cinematics-ready .card:hover::before,
+html.cinematics-ready .card.cinema-held::before {
+  opacity: 1;
+  animation: cinema-card-sheen .72s ease-out;
+}
+@keyframes cinema-card-sheen {
+  0% { left: -75%; opacity: 0; }
+  18% { opacity: .9; }
+  100% { left: 145%; opacity: 0; }
+}
+html.cinematics-ready .card:hover {
+  border-color: #ead477 !important;
+  box-shadow: 0 18px 30px rgba(0,0,0,.48), 0 0 0 1px rgba(232,199,91,.45) !important;
+}
+html.cinematics-ready .card.selected {
+  outline: 2px solid #f0d568 !important;
+  outline-offset: 3px;
+  box-shadow: 0 15px 30px rgba(0,0,0,.48), 0 0 24px rgba(232,199,91,.25) !important;
+}
+html.cinematics-ready .card.cinema-held,
+html.cinematics-ready .card.dragging {
+  z-index: 90 !important;
+  border-color: #f6dc72 !important;
+  box-shadow: 0 24px 44px rgba(0,0,0,.58), 0 0 0 2px rgba(246,220,114,.75) !important;
+}
+.cinema-float {
+  transform-style: preserve-3d !important;
+  backface-visibility: hidden;
+  overflow: hidden;
+  border-color: #f0d477 !important;
+  box-shadow: 0 28px 55px rgba(0,0,0,.62), 0 0 0 2px rgba(232,199,91,.65) !important;
+  will-change: transform, opacity;
+}
+.pointer-drag-ghost {
+  transform-style: preserve-3d !important;
+  transform-origin: 50% 50%;
+  perspective: 1100px;
+  backface-visibility: hidden;
+  box-shadow: 0 26px 48px rgba(0,0,0,.58), 0 0 0 2px rgba(232,199,91,.72) !important;
+  will-change: transform;
+}
+.cinema-particle {
+  position: fixed;
+  z-index: 1900;
+  display: block;
+  pointer-events: none;
+  border-radius: 50%;
+  background: #e8c75b;
+  box-shadow: 0 0 10px rgba(232,199,91,.55);
+  transform-style: preserve-3d;
+}
+.cinema-particle.leaf {
+  border-radius: 90% 8% 90% 8%;
+  background: #9acb74;
+  box-shadow: 0 0 9px rgba(139,194,122,.35);
+}
+.cinema-particle.impact {
+  background: #f1d28a;
+  box-shadow: 0 0 12px rgba(232,199,91,.75);
+}
+.cinema-impact {
+  position: fixed;
+  z-index: 1890;
+  width: 42px;
+  height: 42px;
+  margin: -21px;
+  pointer-events: none;
+  border: 3px solid #f1d56d;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px rgba(232,199,91,.16), inset 0 0 14px rgba(232,199,91,.3);
+  transform-style: preserve-3d;
+}
+.cinema-impact.attack {
+  border-color: #e78b70;
+  box-shadow: 0 0 0 5px rgba(231,139,112,.2), inset 0 0 14px rgba(231,139,112,.35);
+}
+@media (pointer: coarse) {
+  html.cinematics-ready .card:hover::before { animation: none; }
+  html.cinematics-ready .card { touch-action: pan-y; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.cinematics-ready .card,
+  html.cinematics-ready .card-art,
+  html.cinematics-ready .card-art-wrap,
+  .cinema-float,
+  .cinema-particle,
+  .cinema-impact {
+    animation: none !important;
+    transition: none !important;
+  }
+}
