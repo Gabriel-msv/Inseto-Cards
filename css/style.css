@@ -1876,3 +1876,11 @@ html,body{background:#080d0a!important;color:var(--night-text)!important}
  .center-controls .action-panel{grid-template-columns:1fr!important}.center-controls .action-group:first-of-type{grid-column:auto!important}.center-controls .target-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Ajuste de fluxo quando o inspetor de cartas está aberto no celular. */
+@media(max-width:900px){
+ .root{grid-template-rows:auto auto auto auto auto!important}
+ .right-sidebar .card-inspector{grid-row:3!important}
+ .right-sidebar .hand-panel{grid-row:4!important}
+ .center-controls{grid-row:5!important}
+}
