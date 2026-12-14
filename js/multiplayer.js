@@ -51,6 +51,71 @@ const MP = {
   connecting: false,
 };
 
+// Funções de sala restauradas: tinham sido removidas, embora o menu ainda
+// tentasse registrá-las no DOMContentLoaded.
+function setMultiplayerBusy(busy, mode) {
+  const createBtn = document.getElementById('mpCreateBtn');
+  const joinBtn = document.getElementById('mpJoinBtn');
+  const createPass = document.getElementById('mpCreatePass');
+  const gateCode = document.getElementById('mpGateCode');
+  const joinPass = document.getElementById('mpJoinPass');
+  if (createBtn) { createBtn.disabled = busy && mode !== 'join'; createBtn.textContent = busy && mode === 'create' ? 'CONECTANDO...' : 'CRIAR SALA'; }
+  if (joinBtn) { joinBtn.disabled = busy && mode !== 'create'; joinBtn.textContent = busy && mode === 'join' ? 'CONECTANDO...' : 'ENTRAR NA SALA'; }
+  if (createPass) createPass.disabled = busy;
+  if (gateCode) gateCode.disabled = busy;
+  if (joinPass) joinPass.disabled = busy;
+}
+
+function normalizeRoomCode(value) {
+  return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+}
+
+function createRoom() {
+  const name = readLocalName();
+  const password = String(document.getElementById('mpCreatePass')?.value || '').trim().slice(0, 24);
+  setError('');
+  MP.active = false;
+  MP.role = null;
+  MP.room = null;
+  MP.peerReady = false;
+  MP.pendingMode = 'create';
+  MP.password = password;
+  MP.localName = name;
+  saveLocalName(name);
+  showWaitPanel('CONECTANDO...', 'Conectando ao servidor multiplayer...');
+  setMultiplayerBusy(true, 'create');
+  connect(() => {
+    send({ type: 'create', name: MP.localName, password: MP.password });
+  });
+}
+
+function joinRoom() {
+  const codeInput = document.getElementById('mpGateCode');
+  const code = normalizeRoomCode(codeInput?.value);
+  const password = String(document.getElementById('mpJoinPass')?.value || '').trim().slice(0, 24);
+  const name = readLocalName();
+  setError('');
+  if (code.length !== 4) {
+    setError('Digite o código da sala com 4 caracteres.');
+    codeInput?.focus();
+    return;
+  }
+  if (codeInput) codeInput.value = code;
+  MP.active = false;
+  MP.role = null;
+  MP.room = null;
+  MP.peerReady = false;
+  MP.pendingMode = 'join';
+  MP.password = password;
+  MP.localName = name;
+  saveLocalName(name);
+  showWaitPanel('CONECTANDO...', `Entrando na sala ${code}...`);
+  setMultiplayerBusy(true, 'join');
+  connect(() => {
+    send({ type: 'join', room: code, password, name: MP.localName });
+  });
+}
+
 // ======================================================================
 // TELA DE SESSÃO
 // ======================================================================
