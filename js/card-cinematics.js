@@ -203,23 +203,6 @@
     window.attack = wrapped;
   }
 
-  function wrapSellAction() {
-    if (sellWrapped || typeof window.sellSelected !== 'function') return;
-    const original = window.sellSelected;
-    const wrapped = function (...args) {
-      const selected = $('.battle-main .card.selected, #hand .card.selected');
-      const id = selected?.dataset.cardId;
-      const result = original.apply(this, args);
-      if (!reduced() && id) {
-        const movedToGrave = (window.state?.grave || []).some(card => String(card.id) === String(id));
-        if (movedToGrave && selected) animateGraveDeparture(selected);
-      }
-      return result;
-    };
-    wrapped.__cinemaSell = true;
-    window.sellSelected = wrapped;
-    sellWrapped = true;
-  }
 
   function installPointerCinematics() {
     document.addEventListener('pointerdown', event => {
