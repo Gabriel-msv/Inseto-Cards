@@ -251,7 +251,7 @@ function showRoomCode(code) {
 
 function closeGate() {
   const menu = document.getElementById('startMenu');
-  if (menu) menu.remove();
+  if (menu) menu.classList.add('is-hidden');
   const gate = document.getElementById('mpGate');
   if (gate) gate.remove();
   buildStatusBadge();
