@@ -2258,3 +2258,41 @@ html,body{background:#080d0a!important;color:var(--night-text)!important}
   .center-actions { gap: 4px !important; padding: 5px 7px !important; }
   .center-actions .action { font-size: 9px !important; padding: 4px !important; }
 }
+
+
+/* 3.5.3 — profundidade física das cartas; sem filtros pesados ou degradês. */
+.card {
+  transform-style: preserve-3d;
+  transform-origin: 50% 52%;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.card-art-wrap {
+  transform: translateZ(14px);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.card-art { backface-visibility: hidden; transform: translateZ(8px); }
+.card-footer {
+  transform: translateZ(22px);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.card-name, .card-stats { transform: translateZ(5px); }
+.card-cost, .card-effects, .equipment-preview, .effect-counter { transform: translateZ(28px); }
+.card.dragging, .card.selected {
+  z-index: 90;
+  backface-visibility: hidden;
+}
+.pointer-drag-ghost {
+  transform-style: preserve-3d !important;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .card-art-wrap, .card-art, .pointer-drag-ghost {
+    will-change: auto;
+    transition: none !important;
+  }
+}
