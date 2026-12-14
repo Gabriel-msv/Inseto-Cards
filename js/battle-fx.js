@@ -45,19 +45,22 @@
       const self = this;
       const wrapped = function (...args) {
         const before = new Map();
-        $$('.card[data-card-id]').forEach(el => {
+        $('.card[data-card-id]').forEach(el => {
           const r = el.getBoundingClientRect();
-          before.set(el.dataset.cardId, { x:r.left, y:r.top, w:r.width, h:r.height, parent:el.parentElement });
+          before.set(el.dataset.cardId, { x:r.left, y:r.top, w:r.width, h:r.height, parent:el.parentElement, element:el });
         });
         const result = original.apply(this, args);
         requestAnimationFrame(() => {
           if (reduced()) return;
-          $$('.card[data-card-id]').forEach(el => {
-            const old = before.get(el.dataset.cardId);
+          const after = new Map();
+          $('.card[data-card-id]').forEach(el => after.set(el.dataset.cardId, el));
+          after.forEach((el, id) => {
+            const old = before.get(id);
             const r = el.getBoundingClientRect();
             if (!old) self.cardEnter(el);
             else if (Math.abs(old.x-r.left)>2 || Math.abs(old.y-r.top)>2 || old.parent !== el.parentElement) self.cardFLIP(el, old, r);
           });
+          before.forEach((old, id) => { if (!after.has(id)) self.cardLeave(old); });
           self.refreshCards();
           self.refreshSelection();
         });
@@ -91,6 +94,35 @@
       this.spark(el, 8, 30);
     },
 
+    cardLeave(old) {
+      const g = gs();
+      if (!g || reduced() || !old || !old.element) return;
+      const ghost = old.element.cloneNode(true);
+      ghost.classList.remove('selected', 'dragging', 'enemy-card');
+      ghost.classList.add('fx-card-leave');
+      ghost.removeAttribute('data-card-id');
+      Object.assign(ghost.style, {
+        position:'fixed', left:old.x+'px', top:old.y+'px',
+        width:old.w+'px', height:old.h+'px', margin:'0',
+        pointerEvents:'none', zIndex:'1800', transformOrigin:'50% 50%'
+      });
+      const layer=$('#fxLayer');
+      if (!layer) return;
+      layer.appendChild(ghost);
+      g.set(ghost,{transformPerspective:1100,transformStyle:'preserve-3d',force3D:true});
+      const destination=$('.cemiterio .pile') || $('.cemiterio');
+      if (!destination) {
+        g.to(ghost,{autoAlpha:0,scale:.2,duration:.3,onComplete:()=>ghost.remove()});
+        return;
+      }
+      const ax=old.x+old.w/2, ay=old.y+old.h/2;
+      const r=destination.getBoundingClientRect();
+      const bx=r.left+r.width/2, by=r.top+r.height/2;
+      g.timeline({onComplete:()=>ghost.remove()})
+        .to(ghost,{x:(bx-ax)*.42,y:(by-ay)*.42-24,z:125,rotateY:155,rotateX:-12,rotateZ:7,scale:.82,duration:.24,ease:'power3.out'})
+        .to(ghost,{x:bx-ax,y:by-ay,z:-60,rotateY:360,rotateX:0,rotateZ:-8,scale:.16,autoAlpha:0,duration:.42,ease:'power3.in'});
+      this.spark(ghost,10,28);
+    },
     refreshCards() {
       const g = gs();
       $('.card').forEach(el => {
