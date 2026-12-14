@@ -29,6 +29,8 @@
       }
       this.wrapRender();
       this.wrapGameFX();
+      this.refreshCards();
+      this.refreshSelection();
       this.installCardMotion();
       this.installPointerFX();
       this.installStateMotion();
@@ -188,7 +190,7 @@
       const g=gs(); if(!g) return;
       const main=$('.battle-main');
       if(main) g.timeline().to(main,{x:-5,rotateZ:-.18,duration:.045,ease:'power4.out'}).to(main,{x:5,rotateZ:.18,duration:.06}).to(main,{x:-2,rotateZ:-.06,duration:.05}).to(main,{x:0,rotateZ:0,duration:.11,ease:'elastic.out(1,.5)'});
-      const cards=$$('.pf0 .card,.ef0 .card,.pb0 .card,.eb0 .card,.eb1 .card,.eb2 .card');
+      const cards=$('#pf0 .card, #ef0 .card, #pb0 .card, #pb1 .card, #pb2 .card, #eb0 .card, #eb1 .card, #eb2 .card');
       if(cards.length) g.fromTo(cards,{scale:1},{scale:1.045,duration:.1,stagger:.014,yoyo:true,repeat:1,ease:'power2.inOut'});
       this.shockwave($('.board'), 'coral');
     },
@@ -201,10 +203,14 @@
 
     summon() {
       const g=gs(); if(!g) return;
-      const target=$('.pf0 .card, .pb0 .card, .pb1 .card, .pb2 .card');
-      if(!target) return;
-      g.timeline().fromTo(target,{scale:.38,rotateZ:-16,rotateY:-30,filter:'brightness(2.4) saturate(1.8)'},{scale:1.13,rotateZ:3,rotateY:0,duration:.3,ease:'back.out(2.2)'}).to(target,{scale:1,rotateZ:0,filter:'brightness(1)',duration:.5,ease:'elastic.out(1,.48)',clearProps:'filter'});
-      this.energy(target); this.spark(target,32,95); this.rune(target);
+      const targets=$('#pf0 .card, #pb0 .card, #pb1 .card, #pb2 .card');
+      if(!targets.length) return;
+      g.fromTo(targets,
+        {z:-24,scale:.9,rotateX:10,rotateY:-12,rotateZ:-2},
+        {z:20,scale:1.045,rotateX:0,rotateY:0,rotateZ:0,duration:.34,stagger:.035,ease:'back.out(1.8)',clearProps:'filter'}
+      );
+      const target=targets[targets.length-1];
+      this.energy(target); this.spark(target,24,80); this.rune(target);
     },
 
     move() {
