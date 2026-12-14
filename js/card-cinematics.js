@@ -90,18 +90,15 @@
     }
   }
 
-  function animateAttack(pi, attacker, target) {
+  function animateAttack(pi, attacker, target, flight, targetRect) {
     const g = gs();
-    if (!g || reduced() || !attacker || !target) return;
-    const source = findCard(attacker.id);
-    const targetEl = findCard(target.id);
-    if (!source || !targetEl) return;
-    const sourceRect = source.getBoundingClientRect();
-    const targetRect = targetEl.getBoundingClientRect();
-    const flight = cloneFloat(source);
-    if (!flight) return;
-    const a = rectCenter(sourceRect), b = rectCenter(targetRect);
+    if (!g || reduced() || !attacker || !target || !flight || !targetRect) {
+      flight?.ghost?.remove();
+      return;
+    }
+    const a = rectCenter(flight.rect), b = rectCenter(targetRect);
     const dx = b.x - a.x, dy = b.y - a.y;
+    const targetEl = findCard(target.id);
     g.timeline({ onComplete: () => flight.ghost.remove() })
       .to(flight.ghost, {
         x: dx * .44, y: dy * .44 - 34, z: 230,
@@ -113,10 +110,12 @@
         rotateY: 395, rotateX: 12, rotateZ: 0,
         scale: .82, duration: .28, ease: 'power4.in'
       });
-    g.timeline()
-      .to(targetEl, { x: 5, y: -2, rotateZ: 2.5, scale: .96, duration: .07, ease: 'power3.out' })
-      .to(targetEl, { x: -4, y: 1, rotateZ: -1.5, scale: 1.025, duration: .08 })
-      .to(targetEl, { x: 0, y: 0, rotateZ: 0, scale: 1, duration: .3, ease: 'elastic.out(1,.42)' });
+    if (targetEl) {
+      g.timeline()
+        .to(targetEl, { x: 5, y: -2, rotateZ: 2.5, scale: .96, duration: .07, ease: 'power3.out' })
+        .to(targetEl, { x: -4, y: 1, rotateZ: -1.5, scale: 1.025, duration: .08 })
+        .to(targetEl, { x: 0, y: 0, rotateZ: 0, scale: 1, duration: .3, ease: 'elastic.out(1,.42)' });
+    }
     impactAt(targetRect, 'attack');
   }
 
@@ -189,8 +188,13 @@
     const original = window.attack;
     const wrapped = function (pi, attacker, target, ...rest) {
       if (!reduced() && attacker && target) {
+        const sourceEl = findCard(attacker.id);
+        const targetEl = findCard(target.id);
+        const flight = sourceEl ? cloneFloat(sourceEl) : null;
+        const targetRect = targetEl?.getBoundingClientRect() || null;
         const result = original.call(this, pi, attacker, target, ...rest);
-        if (result !== false) animateAttack(pi, attacker, target);
+        if (result !== false) animateAttack(pi, attacker, target, flight, targetRect);
+        else flight?.ghost?.remove();
         return result;
       }
       return original.call(this, pi, attacker, target, ...rest);
