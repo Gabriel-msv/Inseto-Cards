@@ -152,7 +152,7 @@
     },
 
     wrapGameFX() {
-      const base = window.FX;
+      const base = window.InsetoGameFX;
       if (!base || base.__motion203) return;
       base.__motion203 = true;
       const boardState = base.boardState.bind(base);
@@ -182,10 +182,13 @@
     attack() {
       const g=gs(); if(!g) return;
       const main=$('.battle-main');
-      if(main) g.timeline().to(main,{x:-5,rotateZ:-.18,duration:.045,ease:'power4.out'}).to(main,{x:5,rotateZ:.18,duration:.06}).to(main,{x:-2,rotateZ:-.06,duration:.05}).to(main,{x:0,rotateZ:0,duration:.11,ease:'elastic.out(1,.5)'});
-      const cards=$$('.pf0 .card,.ef0 .card,.pb0 .card,.eb0 .card,.eb1 .card,.eb2 .card');
-      if(cards.length) g.fromTo(cards,{scale:1},{scale:1.045,duration:.1,stagger:.014,yoyo:true,repeat:1,ease:'power2.inOut'});
-      this.shockwave($('.board'), 'coral');
+      if(main) g.timeline().to(main,{x:-7,rotateZ:-.22,duration:.055,ease:'power4.out'}).to(main,{x:7,rotateZ:.2,duration:.07}).to(main,{x:-3,rotateZ:-.08,duration:.06}).to(main,{x:0,rotateZ:0,duration:.2,ease:'elastic.out(1,.55)'});
+      const attacker=$('.pf0 .card');
+      const target=$('.ef0 .card,.eb0 .card,.eb1 .card,.eb2 .card');
+      if(attacker) g.timeline().to(attacker,{x:22,y:-16,rotateY:24,rotateZ:-5,scale:1.16,duration:.16,ease:'power4.in'}).to(attacker,{x:0,y:0,rotateY:0,rotateZ:0,scale:1,duration:.42,ease:'elastic.out(1,.48)'});
+      if(target) g.timeline({delay:.12}).to(target,{x:7,rotateZ:4,scale:.94,filter:'brightness(2)',duration:.07,ease:'power3.out'}).to(target,{x:-5,rotateZ:-3,scale:1.05,filter:'brightness(1.5)',duration:.08}).to(target,{x:0,rotateZ:0,scale:1,filter:'brightness(1)',duration:.34,ease:'elastic.out(1,.5)',clearProps:'filter'});
+      this.shockwave(target||$('.board'), 'coral');
+      this.spark(target||attacker,30,110);
     },
 
     hit() {
@@ -218,8 +221,11 @@
     harvest() {
       const g=gs(); if(!g) return;
       const pile=$('.natureza .pile');
-      if(pile) g.timeline().to(pile,{y:-10,scale:1.12,rotateZ:-2,duration:.16,ease:'power3.out'}).to(pile,{y:0,scale:1,rotateZ:0,duration:.5,ease:'bounce.out'});
-      this.spark(pile,20,75); this.leafStorm(pile);
+      const counter=$('#playerLeafTokens');
+      if(pile) g.timeline().to(pile,{y:-18,scale:1.18,rotateZ:-5,rotateY:-18,filter:'brightness(1.8)',duration:.18,ease:'power4.out'}).to(pile,{y:0,scale:1,rotateZ:0,rotateY:0,filter:'brightness(1)',duration:.62,ease:'elastic.out(1,.42)',clearProps:'filter'});
+      this.energy(pile); this.spark(pile,34,115); this.leafStorm(pile);
+      if(pile&&counter) this.leafStream(pile,counter);
+      if(counter) { g.fromTo(counter,{scale:1,color:'#f4d35e'},{scale:1.42,color:'#fff2a6',duration:.18,yoyo:true,repeat:1,ease:'back.out(2)'}); this.shockwave(counter,'lime'); }
     },
 
     energy(el) {
@@ -393,7 +399,7 @@
     }
   };
 
-  const boot=()=>{ if(window.gsap && window.FX && typeof window.render==='function') FX.boot(); else setTimeout(boot,50); };
+  const boot=()=>{ if(window.gsap && window.InsetoGameFX && typeof window.render==='function') FX.boot(); else setTimeout(boot,50); };
   boot();
   window.InsetoMotion=FX;
 })();
