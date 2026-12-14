@@ -88,7 +88,8 @@ const FX = {
   }
 };
 
-// A camada de animações roda em outro arquivo clássico e precisa acessar este motor.
+// API visual isolada: evita o namespace genérico window.FX.
+window.InsetoGameFX = FX;
 
 // ================================================================
 // 1. DEFINIÇÃO DAS CARTAS
