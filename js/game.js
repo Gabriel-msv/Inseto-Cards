@@ -191,7 +191,7 @@ const DECK_KEYS = Object.keys(CARDS); // catálogo completo atual, uma cópia de
 // 2. ESTADO DA PARTIDA
 // Guarda jogadores, baralho, cemitério, turno e seleção do jogador.
 // ================================================================
-const APP_VERSION = '3.5.2'; // versão cumulativa: catálogo, combate, efeitos e UX.
+const APP_VERSION = '3.5.3'; // versão cumulativa: catálogo, combate, efeitos e UX.
 const state = { started: false, over: false, round: 1, turn: 'player', deck: [], grave: [], players: [null, null], selected: null, selectedField: null, targetMode: null, log: [], skip: [false, false], tie: false, vagaReveal: null };
 function P(name, bot = false) { return { name, bot, leaves: 5, hand: [], front: null, bank: [null, null, null], moves: 1, std: 1, passiveBuy: false, adubo: 0, antiSteal: 0, revealed: 0 }; }
 function card(key, owner) { let c = CARDS[key]; return { id: Math.random().toString(36).slice(2), key, owner, atk: c.atk ?? 0, hp: c.hp ?? 0, maxHp: c.hp ?? 0, baseAtk: c.atk ?? 0, baseHp: c.hp ?? 0, damage: 0, buffs: [], equipment: [], activeTurns: 0, poison: 0, poisonTurns: 0, root: 0, skipAttack: 0, reload: 0, protectedOnce: key === 'louva', barataUsed: false, mel: false, customAbility: null, copiedKey: null, debuffNext: false, bonusAtk: 0, bonusHp: 0, passiveAtkBonus: 0, passiveHpBonus: 0, debuffAtk: 0, lupa: 0, teia: 0, effectMarks: [] }; }
@@ -266,7 +266,9 @@ function winCheck() {
 }
 function hasAvailableMove(pi) {
   const p = state.players[pi];
-  if (!p || p.moves <= 0) return false;
+  // Consulta disponibilidade estrutural, mesmo quando o movimento atual já foi gasto.
+  // Assim o jogador ainda pode converter a ação padrão em um segundo movimento.
+  if (!p) return false;
   if (p.front && p.front.root <= 0 && p.bank.some(x => !x)) return true;
   if (!p.front && p.bank.some(x => x && x.root <= 0)) return true;
   const movable = [p.front, ...p.bank].filter(c => c && insect(c) && c.root <= 0);
@@ -1033,7 +1035,7 @@ function render() {
   document.getElementById('draw').disabled = state.turn !== 0 || p.std <= 0 || p.hand.length >= handLimit(0) || p.leaves < 3 || !state.deck.length;
   document.getElementById('harvest').disabled = state.turn !== 0 || p.std <= 0 || p.leaves >= 15;
   document.getElementById('attackBtn').disabled = state.turn !== 0 || state.over || p.std <= 0 || !p.front;
-  document.getElementById('secondMove').disabled = state.turn !== 0 || state.over || p.moves <= 0 || p.std <= 0;
+  document.getElementById('secondMove').disabled = state.turn !== 0 || state.over || p.moves >= 2 || p.std <= 0 || !hasAvailableMove(0);
   document.getElementById('returnBtn').disabled = state.turn !== 0 || state.over || p.moves <= 0 || !state.selectedField || p.hand.length >= handLimit(0);
   document.getElementById('sell').disabled = state.turn !== 0 || p.std <= 0 || (state.selected === null && !state.selectedField); document.getElementById('end').disabled = state.turn !== 0 || state.over;
   document.getElementById('attackBtn').classList.toggle('waiting', !!(state.targetMode && state.targetMode.type === 'attack')); document.getElementById('returnBtn').classList.toggle('waiting', !!state.selectedField); document.getElementById('sell').classList.toggle('waiting', !!(state.selected !== null || state.selectedField));
