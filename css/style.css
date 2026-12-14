@@ -2359,3 +2359,7 @@ html, body, button, input, select, textarea,
 .menu-mode strong { font-family: var(--ui-font) !important; font-weight: 800 !important; }
 .start-cta .bi, .start-rules .bi { margin-right: 7px; }
 .menu-preview b { font-family: var(--ui-font) !important; }
+
+/* 3.6.1: modal de regras deve ficar acima do menu inicial. */
+#overlay { z-index: 700 !important; }
+#overlay .modal { position: relative; z-index: 701; max-height: min(82vh, 760px); overflow-y: auto; }
