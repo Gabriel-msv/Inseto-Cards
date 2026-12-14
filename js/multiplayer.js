@@ -49,6 +49,7 @@ const MP = {
   lastHostSeq: 0,
   vagaRevealShown: null,
   connecting: false,
+  connectTimeout: null,
 };
 
 // Funções de sala restauradas: tinham sido removidas, embora o menu ainda
@@ -173,6 +174,7 @@ function buildGate() {
     MP.ws = null;
     MP.connected = false;
     MP.connecting = false;
+    clearTimeout(MP.connectTimeout);
     MP.active = false;
     MP.role = null;
     MP.peerReady = false;
@@ -404,23 +406,40 @@ function connect(onOpen) {
   MP.connecting = true;
   const ws = new WebSocket(SERVER_URL);
   MP.ws = ws;
+  clearTimeout(MP.connectTimeout);
+  MP.connectTimeout = setTimeout(() => {
+    if (ws !== MP.ws || ws.readyState === WebSocket.OPEN) return;
+    MP.connecting = false;
+    MP.connected = false;
+    setMultiplayerBusy(false);
+    setError('O servidor multiplayer não respondeu. Tente novamente em instantes.');
+    try { ws.close(); } catch {}
+  }, 12000);
   ws.onopen = () => {
     if (ws !== MP.ws) return;
+    clearTimeout(MP.connectTimeout);
     MP.connecting = false;
     MP.connected = true;
     onOpen();
   };
   ws.onclose = () => {
     if (ws !== MP.ws) return;
+    clearTimeout(MP.connectTimeout);
     MP.connected = false;
     MP.connecting = false;
+    setMultiplayerBusy(false);
     if (MP.active) {
       setError('Conexão perdida com o servidor.');
       setBadge('conexão perdida');
     }
   };
   ws.onerror = () => {
-    if (ws === MP.ws) setError('Não foi possível conectar ao servidor.');
+    if (ws !== MP.ws) return;
+    clearTimeout(MP.connectTimeout);
+    MP.connecting = false;
+    MP.connected = false;
+    setMultiplayerBusy(false);
+    setError('Não foi possível conectar ao servidor multiplayer.');
   };
   ws.onmessage = ev => {
     if (ws !== MP.ws) return;
@@ -456,6 +475,9 @@ function handleMessage(msg) {
       sendAction({ kind: 'setName', name: MP.localName });
       break;
     case 'error':
+      clearTimeout(MP.connectTimeout);
+      MP.pendingMode = null;
+      setMultiplayerBusy(false);
       setError(msg.message);
       const errorJoin = MP.role === 'guest' || !!document.getElementById('mpGateCode');
       document.getElementById(errorJoin ? 'mpJoinTab' : 'mpCreateTab')?.click();
