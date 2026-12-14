@@ -70,6 +70,10 @@ wss.on('connection',ws=>{
       if(info.role==='host'&&peer)send(peer,{type:'state',seq:Number(msg.seq||0),state:msg.state});
       return;
     }
+    if(type==='match-reset'){
+      if(info.role==='host'&&peer)send(peer,{type:'match-reset'});
+      return;
+    }
     if(type==='action'){
       if(info.role==='guest'&&peer)send(peer,{type:'action',action:msg.action});
       return;
