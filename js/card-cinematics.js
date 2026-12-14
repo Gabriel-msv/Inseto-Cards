@@ -13,7 +13,6 @@
   let activePointer = null;
   let renderWrapped = false;
   let attackWrapped = false;
-  let sellWrapped = false;
 
   const layer = () => {
     let node = $('#fxLayer');
@@ -28,9 +27,9 @@
 
   const rectCenter = rect => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
   const findCard = id => $$('.card[data-card-id]').find(card => card.dataset.cardId === String(id));
-  const cloneFloat = element => {
+  const cloneFloat = (element, savedRect = null) => {
     if (!element) return null;
-    const rect = element.getBoundingClientRect();
+    const rect = savedRect || element.getBoundingClientRect();
     const ghost = element.cloneNode(true);
     ghost.classList.remove('selected', 'dragging', 'enemy-card');
     ghost.classList.add('cinema-float');
@@ -138,10 +137,10 @@
     burstAt({ getBoundingClientRect: () => rect }, 18, 'impact');
   }
 
-  function animateGraveDeparture(oldElement) {
+  function animateGraveDeparture(oldElement, savedRect = null) {
     const g = gs();
     if (!g || reduced() || !oldElement) return;
-    const flight = cloneFloat(oldElement);
+    const flight = cloneFloat(oldElement, savedRect);
     if (!flight) return;
     const grave = $('#graveTop') || $('.cemiterio .pile');
     const targetRect = grave?.getBoundingClientRect();
@@ -169,13 +168,14 @@
     const original = window.render;
     const wrapped = function (...args) {
       const before = new Map();
-      $$('.card[data-card-id]').forEach(card => before.set(card.dataset.cardId, card));
+      $('.card[data-card-id]').forEach(card => before.set(card.dataset.cardId, { element: card, rect: card.getBoundingClientRect() }));
       const result = original.apply(this, args);
       requestAnimationFrame(() => {
         if (reduced()) return;
-        const graveIds = new Set((window.state?.grave || []).map(card => String(card.id)));
-        before.forEach((element, id) => {
-          if (graveIds.has(id) && !findCard(id)) animateGraveDeparture(element);
+        const gameState = window.InsetoGameState || window.state;
+        const graveIds = new Set((gameState?.grave || []).map(card => String(card.id)));
+        before.forEach((snapshot, id) => {
+          if (graveIds.has(id) && !findCard(id)) animateGraveDeparture(snapshot.element, snapshot.rect);
         });
       });
       return result;
@@ -332,7 +332,6 @@
     if (window.InsetoMotion) window.InsetoMotion.cardEnter = cardEntrance;
     wrapRenderForDepartures();
     wrapAttackAction();
-    wrapSellAction();
     installPointerCinematics();
     $$('.card').forEach(card => { g.set(card, { transformPerspective: 1100, transformStyle: 'preserve-3d' }); });
     document.documentElement.classList.add('cinematics-ready');
