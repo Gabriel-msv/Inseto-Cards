@@ -70,10 +70,12 @@
       const fromBottom = el.getBoundingClientRect().top > innerHeight * .58;
       const tl = g.timeline({ defaults:{ overwrite:'auto' } });
       tl.fromTo(el,
-        { autoAlpha:0, y:fromBottom?42:-34, scale:.58, rotateZ:(Math.random()*18-9), rotateY:fromBottom?-24:24, filter:'blur(9px) brightness(1.7)' },
-        { autoAlpha:1, y:0, scale:1, rotateZ:0, rotateY:0, filter:'blur(0px) brightness(1)', duration:.72, ease:'back.out(1.55)', clearProps:'filter' }
+        { autoAlpha:0, z:-170, y:fromBottom?42:-34, scale:.58, rotateX:fromBottom?22:-18, rotateZ:(Math.random()*18-9), rotateY:fromBottom?-78:78, filter:'blur(9px) brightness(1.7)' },
+        { autoAlpha:1, z:24, y:-3, scale:1.06, rotateX:0, rotateZ:0, rotateY:0, filter:'blur(0px) brightness(1)', duration:.72, ease:'back.out(1.55)', clearProps:'filter' }
       );
-      tl.fromTo(el.querySelector('.card-art-wrap'), { scale:1.2, rotate:2 }, { scale:1, rotate:0, duration:.82, ease:'power3.out' }, '<');
+      tl.to(el, { z:0, y:0, scale:1, duration:.4, ease:'elastic.out(1,.48)' });
+      const art = el.querySelector('.card-art-wrap');
+      if (art) tl.fromTo(art, { z:38, scale:1.18, rotateY:8 }, { z:18, scale:1, rotateY:0, duration:.82, ease:'power3.out' }, '<');
       this.spark(el, 12, 42);
     },
 
@@ -88,9 +90,11 @@
     },
 
     refreshCards() {
-      $$('.card').forEach(el => {
+      const g = gs();
+      $('.card').forEach(el => {
         if (!el.dataset.motionReady) {
           el.dataset.motionReady = '1';
+          if (g) g.set(el, { transformPerspective: 1100, transformStyle: 'preserve-3d', transformOrigin: '50% 50%' });
           this.cardInteraction(el);
         }
         this.startHypnoticSway(el);
@@ -126,19 +130,20 @@
 
     cardInteraction(el) {
       const g = gs(); if (!g || reduced()) return;
+      g.set(el, { transformPerspective: 1100, transformStyle: 'preserve-3d', transformOrigin: '50% 50%' });
       const coarse = matchMedia?.('(pointer: coarse)').matches;
       if (!coarse) {
         el.addEventListener('pointermove', e => {
           if (el.classList.contains('dragging')) return;
           const r = el.getBoundingClientRect();
           const px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
-          g.to(el,{ rotation:0, rotateY:px*15, rotateX:-py*14, x:px*5, y:py*4, scale:1.055, duration:.25, ease:'power3.out' });
+          g.to(el,{ rotation:0, rotateY:px*22, rotateX:-py*19, z:34, x:px*5, y:py*4, scale:1.06, duration:.2, ease:'power3.out' });
           const art=el.querySelector('.card-art');
           if(art) g.to(art,{x:px*7,y:py*5,scale:1.06,duration:.28,ease:'power2.out'});
         });
         el.addEventListener('pointerleave',()=>this.releaseCard(el));
       } else {
-        el.addEventListener('pointerdown',()=>g.to(el,{rotation:0,scale:1.065,y:-6,duration:.12,ease:'power2.out'}),{passive:true});
+        el.addEventListener('pointerdown',()=>g.to(el,{rotation:0,rotateX:7,rotateY:-9,z:78,scale:1.08,y:-9,boxShadow:'0 22px 38px rgba(0,0,0,.58), 0 0 0 2px rgba(232,199,91,.72)',duration:.14,ease:'power3.out'}),{passive:true});
         el.addEventListener('pointerup',()=>this.releaseCard(el),{passive:true});
         el.addEventListener('pointercancel',()=>this.releaseCard(el),{passive:true});
       }
@@ -146,13 +151,13 @@
 
     releaseCard(el) {
       const g=gs(); if(!g || reduced()) return;
-      g.to(el,{rotation:0,rotateX:0,rotateY:0,x:0,y:0,scale:1,duration:.55,ease:'elastic.out(1,.42)' });
+      g.to(el,{rotation:0,rotateX:0,rotateY:0,rotationZ:0,z:0,x:0,y:0,scale:1,boxShadow:'',duration:.48,ease:'elastic.out(1,.45)',clearProps:'transform' });
       const art=el.querySelector('.card-art');
       if(art) g.to(art,{x:0,y:0,scale:1,duration:.5,ease:'elastic.out(1,.45)' });
     },
 
     wrapGameFX() {
-      const base = window.FX;
+      const base = window.InsetoGameFX;
       if (!base || base.__motion203) return;
       base.__motion203 = true;
       const boardState = base.boardState.bind(base);
@@ -334,8 +339,8 @@
 
     selected(el,on) {
       const g=gs();if(!g)return;
-      if(on) g.timeline().to(el,{scale:1.07,y:-7,rotateZ:0,duration:.16,ease:'power2.out'}).to(el,{boxShadow:'0 0 0 2px rgba(216,255,125,.8), 0 0 32px rgba(125,245,156,.35)',duration:.2}).to(el,{rotateZ:1.2,yoyo:true,repeat:3,duration:.16,ease:'sine.inOut'});
-      else g.to(el,{scale:1,y:0,rotateZ:0,boxShadow:'none',duration:.35,ease:'back.out(1.6)'});
+      if(on) g.timeline().to(el,{scale:1.075,y:-9,z:64,rotateX:-5,rotateY:0,rotateZ:0,duration:.16,ease:'power3.out'}).to(el,{boxShadow:'0 0 0 2px rgba(216,255,125,.8), 0 0 32px rgba(125,245,156,.35)',duration:.2}).to(el,{rotateZ:1.2,yoyo:true,repeat:3,duration:.16,ease:'sine.inOut'});
+      else g.to(el,{scale:1,y:0,z:0,rotateX:0,rotateY:0,rotateZ:0,boxShadow:'none',duration:.38,ease:'elastic.out(1,.45)'});
     },
 
     dropReady(el,on) {
@@ -358,7 +363,7 @@
 
     installCardMotion() {
       // Drag visual feedback — não interfere no sistema de drag existente.
-      document.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c&&!reduced()){const g=gs();g&&g.to(c,{rotation:0,scale:1.08,y:-10,duration:.16,ease:'power2.out'});this.spark(c,10,35);}},true);
+      document.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c&&!reduced()){const g=gs();g&&g.to(c,{rotation:0,rotateX:10,rotateY:-14,z:85,scale:1.1,y:-12,duration:.16,ease:'power3.out',boxShadow:'0 24px 40px rgba(0,0,0,.58)'});this.spark(c,10,35);}},true);
       document.addEventListener('dragend',e=>{const c=e.target.closest('.card');if(c)this.releaseCard(c);},true);
     },
 
@@ -393,7 +398,7 @@
     }
   };
 
-  const boot=()=>{ if(window.gsap && window.FX && typeof window.render==='function') FX.boot(); else setTimeout(boot,50); };
+  const boot=()=>{ if(window.gsap && window.InsetoGameFX && typeof window.render==='function') { try { FX.boot(); } catch(error) { console.error('Inseto Cards: animações desativadas por segurança.', error); } } else setTimeout(boot,50); };
   boot();
   window.InsetoMotion=FX;
 })();
