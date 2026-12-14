@@ -2296,3 +2296,66 @@ html,body{background:#080d0a!important;color:var(--night-text)!important}
     transition: none !important;
   }
 }
+
+
+/* 3.5.8 — tipografia funcional e identidade com Bootstrap Icons */
+:root {
+  --ui-font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+html, body, button, input, select, textarea,
+.start-menu, .start-menu-card, .root, .glass-panel,
+.menu-mode, .menu-panel, .btn, .action, .field-input,
+.logo-name, .start-kicker, .start-copy, .start-label,
+.menu-panel-title, .menu-panel-copy, .menu-preview,
+.action-header, .field-label, .stats, .hint {
+  font-family: var(--ui-font) !important;
+  letter-spacing: normal !important;
+}
+.start-menu-card {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.start-kicker, .start-label, .mode-kicker, .menu-panel-title,
+.action-header, .field-label {
+  font-weight: 750 !important;
+  letter-spacing: .075em !important;
+}
+.start-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.logo-mark, .logo-mark-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px;
+  border: 2px solid #e9c94f !important;
+  background: #183d2b !important;
+  color: #e9c94f !important;
+  font-size: 25px !important;
+  line-height: 1;
+}
+.logo-name, .start-logo strong {
+  color: #e9c94f !important;
+  font-family: var(--ui-font) !important;
+  font-weight: 900 !important;
+  letter-spacing: -.045em !important;
+  line-height: .95 !important;
+}
+.start-logo small {
+  display: block;
+  margin-top: 5px;
+  color: #9dbb83 !important;
+  font-family: var(--ui-font) !important;
+  font-weight: 700;
+  letter-spacing: .09em;
+}
+.bi { line-height: 1; vertical-align: -0.08em; }
+.menu-mode .mode-kicker i { margin-right: 5px; font-size: 14px; }
+.menu-mode strong { font-family: var(--ui-font) !important; font-weight: 800 !important; }
+.start-cta .bi, .start-rules .bi { margin-right: 7px; }
+.menu-preview b { font-family: var(--ui-font) !important; }
