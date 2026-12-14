@@ -501,9 +501,23 @@ function handleMessage(msg) {
       setBadge('o outro jogador saiu da sala');
       break;
     case 'revenge':
-      if (!msg.accepted) returnToSessionMenu();
+      if (!msg.accepted) { returnToSessionMenu(); break; }
       MP.revengePeerAccepted = true;
       if (MP.role === 'host' && MP.revengeAccepted) MP.startGame?.();
+      break;
+    case 'match-reset':
+      if (MP.role === 'guest') {
+        MP.lastHostSeq = 0;
+        MP.seq = 0;
+        MP.vagaRevealShown = null;
+        MP.revengeOffered = false;
+        MP.revengeAccepted = false;
+        MP.revengePeerAccepted = false;
+        clearInterval(MP.revengeTicker);
+        clearTimeout(MP.revengeTimer);
+        const overlay = document.getElementById('overlay');
+        if (overlay) overlay.style.display = 'none';
+      }
       break;
     case 'action':
       if (MP.role === 'host') applyGuestAction(msg.action);
@@ -529,8 +543,15 @@ function installHostHooks() {
     document.getElementById('overlay').style.display = 'none';
     clearTimeout(MP.turnTimer);
     clearInterval(MP.turnTicker);
+    clearInterval(MP.revengeTicker);
+    clearTimeout(MP.revengeTimer);
     MP.turnKey = null;
     MP.seq = 0; MP.lastHostSeq = 0; MP.vagaRevealShown = null;
+    MP.revengeOffered = false;
+    MP.revengeAccepted = false;
+    MP.revengePeerAccepted = false;
+    send({ type: 'match-reset' });
+    document.getElementById('overlay').style.display = 'none';
     originalInit();
     MP.revengeOffered = false;
     MP.revengeAccepted = false;
