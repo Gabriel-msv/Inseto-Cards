@@ -1410,3 +1410,366 @@ body { background-color:#08110c; background-image:radial-gradient(circle at 20% 
     column-gap:clamp(18px,2vw,28px);
   }
 }
+
+
+/* =====================================================================
+   INSETO CARDS 3.3.0 — REMAKE VISUAL FLAT
+   Direção baseada nas Cartas de Referência Rápida do Canva:
+   verde, amarelo, laranja, turquesa e marrom; caixas arredondadas;
+   ilustração das cartas preservada; sem gradientes, textura ou glass.
+   Este bloco altera somente apresentação, não regras nem interações.
+   ===================================================================== */
+
+:root {
+  color-scheme: light;
+  --ic-ink: #24382c;
+  --ic-ink-soft: #53675a;
+  --ic-paper: #fff9e9;
+  --ic-paper-deep: #f1e7cf;
+  --ic-green: #3f8f57;
+  --ic-green-dark: #28633e;
+  --ic-green-soft: #dcefdc;
+  --ic-yellow: #f5cf52;
+  --ic-orange: #e98b45;
+  --ic-turquoise: #54bdb3;
+  --ic-brown: #78553b;
+  --ic-line: #c7b99b;
+  --ic-red: #c85b4b;
+
+  --bg: #e9f0df;
+  --panel: var(--ic-paper);
+  --panel-light: #fffdf5;
+  --line: var(--ic-line);
+  --text: var(--ic-ink);
+  --muted: #687765;
+  --green: var(--ic-green);
+  --lime: var(--ic-yellow);
+  --amber: #9b6a24;
+  --coral: var(--ic-red);
+  --wood-950: #f7f0df;
+  --wood-900: var(--ic-paper);
+  --wood-850: #f4ecd9;
+  --wood-800: #eadfc7;
+  --wood-700: var(--ic-brown);
+  --wood-border: var(--ic-line);
+  --parchment-100: var(--ic-paper);
+  --parchment-200: var(--ic-ink);
+  --parchment-300: var(--ic-ink-soft);
+  --parchment-ink: var(--ic-ink);
+  --brass-light: #8b641f;
+  --brass: #b8862c;
+  --brass-dark: #8d672d;
+  --moss-950: #e9f0df;
+  --moss-900: #dcebd8;
+  --moss-800: #c7e0c7;
+  --moss-600: #4d9a61;
+  --moss-500: var(--ic-green);
+  --crimson-900: #f5dfd8;
+  --crimson-800: #e9b7a9;
+  --crimson-700: #d77a68;
+  --crimson-600: var(--ic-red);
+  --sans: 'Spectral', Georgia, serif;
+  --display: 'Cinzel', Georgia, serif;
+}
+
+/* Bloqueio global: nenhum componente pode voltar a introduzir degradê. */
+*, *::before, *::after {
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html, body {
+  background: #e9f0df !important;
+  color: var(--ic-ink) !important;
+}
+body {
+  overflow: hidden;
+  font-family: var(--sans);
+}
+.grain, .vignette { display: none !important; }
+.version-badge {
+  color: var(--ic-ink);
+  background: var(--ic-yellow);
+  border: 2px solid var(--ic-ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ic-ink);
+  font-family: var(--sans);
+}
+
+/* Superfícies: papel claro, contorno firme e sombra curta. */
+.glass-panel, .control-panel, .action-history, .hand-panel,
+.turn-status, .action-panel, .card-inspector, .center-status,
+.center-actions, .match-console {
+  color: var(--ic-ink);
+  background: var(--ic-paper) !important;
+  border: 2px solid var(--ic-line);
+  border-radius: 14px;
+  box-shadow: 3px 4px 0 rgba(65, 83, 59, .12);
+}
+.battle-main {
+  background: #dcebd8 !important;
+  border: 2px solid #a9c9a7;
+  border-radius: 18px;
+  box-shadow: none;
+}
+.left-sidebar, .right-sidebar { gap: 10px; }
+.control-panel, .action-panel, .hand-panel { padding: 12px; }
+.logo-mark {
+  background-color: var(--ic-green) !important;
+  border: 2px solid var(--ic-green-dark);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.logo-name, .start-logo strong, .match-title strong {
+  color: var(--ic-green-dark);
+  letter-spacing: .035em;
+}
+.logo > span:last-child, .start-logo small,
+.field-label, .action-header, .start-label,
+.pile-label, .row-label, .inspector-source {
+  color: var(--ic-ink-soft);
+}
+.match-title {
+  border-top: 1px solid var(--ic-line);
+  border-bottom: 1px solid var(--ic-line);
+}
+.match-title span { color: var(--ic-green-dark); }
+.start-copy, .hint, .hand-subtitle, .stats,
+.action-summary, .small, .inspector-meta, .inspector-ability {
+  color: var(--ic-ink-soft);
+}
+.stats, .log, .match-preview {
+  background: #f4ecd9 !important;
+  border: 1px solid var(--ic-line);
+  border-radius: 10px;
+}
+.field-input {
+  color: var(--ic-ink);
+  background: #fffdf5 !important;
+  border: 2px solid var(--ic-line);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.field-input:focus { border-color: var(--ic-green); }
+
+/* Botões com cores sólidas e estados fáceis de reconhecer. */
+.btn, .action, .mp-btn {
+  color: var(--ic-ink);
+  background: #f4ecd9 !important;
+  border: 2px solid var(--ic-line);
+  border-radius: 11px;
+  box-shadow: 0 2px 0 rgba(67, 77, 54, .12);
+  text-shadow: none;
+  transition: transform .14s ease, background-color .14s ease, border-color .14s ease;
+}
+.btn:hover, .action:not(:disabled):hover {
+  transform: translateY(-2px);
+  border-color: var(--ic-green);
+  background-color: #e7f2df !important;
+}
+.btn-primary, #end {
+  color: #263a2b !important;
+  background: var(--ic-yellow) !important;
+  border: 2px solid #d4a92d;
+  box-shadow: 0 3px 0 #c29a2b;
+}
+.btn-primary:hover, #end:hover { background-color: #ffe17b !important; }
+.btn-secondary { background: #f4ecd9 !important; }
+#attackBtn {
+  color: #fffaf0 !important;
+  background: var(--ic-red) !important;
+  border-color: #a8473b;
+}
+#sell {
+  color: #3d2a19 !important;
+  background: #f1c46b !important;
+  border-color: #d89a38;
+}
+#harvest {
+  color: #173e2a !important;
+  background: #a8d69b !important;
+  border-color: #6eae70;
+}
+.action-cost { color: #8c5b19; }
+.btn:disabled, .action:disabled { opacity: .42; }
+
+/* Tabuleiro e zonas de posicionamento. */
+.slot, .shared-zone {
+  color: var(--ic-ink-soft);
+  background: #edf5e7 !important;
+  border: 2px dashed #9dbb9b;
+  border-radius: 13px;
+  box-shadow: none;
+}
+.slot.fronte {
+  background: #f8e5dc !important;
+  border: 2px solid #d88d7b;
+}
+.slot.drop-ready, .hand.drop-ready {
+  border-color: var(--ic-green);
+  border-style: solid;
+}
+.slot.drag-over, .hand.drag-over {
+  background: #d4edce !important;
+  border-color: var(--ic-green);
+}
+.center-zone .turn {
+  color: var(--ic-green-dark);
+  background: var(--ic-yellow);
+  border: 2px solid #d4a92d;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.pile-card {
+  background: #f4e6bd !important;
+  border: 2px solid var(--ic-brown);
+  border-radius: 8px;
+  box-shadow: 2px 3px 0 rgba(75, 57, 35, .16);
+}
+.pile-count { color: var(--ic-ink); }
+
+/* Cartas: moldura de papel e estatísticas legíveis. */
+.card {
+  color: var(--ic-ink);
+  background: #fff8e7 !important;
+  border: 2px solid var(--ic-brown);
+  border-radius: 10px;
+  box-shadow: 2px 3px 0 rgba(65, 48, 29, .2);
+}
+.card.fronte-card { border-color: var(--ic-red); }
+.card-footer { background: rgba(255, 249, 233, .94) !important; }
+.card-name { color: var(--ic-ink) !important; }
+.card-cost { color: var(--ic-green-dark); }
+.card .atk { color: #b84f43; }
+.card .hp { color: #327c49; }
+.hand .card, .right-sidebar .hand .card {
+  background: #fff8e7 !important;
+  border: 2px solid var(--ic-brown);
+  box-shadow: 2px 3px 0 rgba(65, 48, 29, .18);
+}
+.hand .card .card-name { color: var(--ic-ink); }
+.hand .card .card-footer { background: #f1e7cf !important; }
+.card-inspector { background: #fffdf5 !important; }
+.inspector-art { background: #e8f1df !important; border: 2px solid #a9c9a7; }
+.inspect-atk { color: #fff8e7; background: #b84f43 !important; }
+.inspect-hp { color: #fff8e7; background: #327c49 !important; }
+.hand-count-badge {
+  color: var(--ic-ink);
+  background: var(--ic-turquoise) !important;
+  border: 1px solid #31958c;
+}
+.token-row { gap: 6px; }
+
+/* Menu inicial: identidade de jogo de cartas, não painel de vidro. */
+.start-menu {
+  background: rgba(35, 56, 43, .88) !important;
+  padding: 18px;
+}
+.start-menu-card {
+  color: var(--ic-ink);
+  background: var(--ic-paper) !important;
+  border: 3px solid var(--ic-green-dark);
+  border-radius: 22px;
+  box-shadow: 7px 8px 0 rgba(15, 35, 24, .3);
+  padding: clamp(20px, 4vw, 30px);
+}
+.start-kicker { color: var(--ic-green-dark); }
+.start-logo .logo-mark { background-color: var(--ic-green) !important; }
+.start-logo strong { color: var(--ic-green-dark); }
+.start-logo small { color: var(--ic-brown); }
+.menu-arena-title {
+  padding: 12px;
+  background: var(--ic-green) !important;
+  border: 2px solid var(--ic-green-dark);
+  border-radius: 14px;
+  color: white;
+  text-align: center;
+}
+.menu-arena-title span { color: #e6f5d9; }
+.menu-arena-title strong { color: white; }
+.menu-mode {
+  color: var(--ic-ink);
+  background: #f4ecd9 !important;
+  border: 2px solid var(--ic-line);
+  border-radius: 13px;
+  box-shadow: none;
+}
+.menu-mode.is-active {
+  background: var(--ic-turquoise) !important;
+  border-color: #31958c;
+}
+.menu-mode strong, .menu-mode small, .mode-kicker { color: var(--ic-ink); }
+.menu-panel {
+  background: #fffdf5 !important;
+  border: 2px solid var(--ic-line);
+  border-radius: 14px;
+}
+.menu-panel-title { color: var(--ic-green-dark); }
+.menu-preview {
+  background: var(--ic-green-soft) !important;
+  border: 1px solid #a9c9a7;
+  border-radius: 10px;
+}
+.menu-preview b { color: var(--ic-orange); }
+.mp-code-display {
+  color: var(--ic-ink);
+  background: var(--ic-yellow) !important;
+  border: 2px dashed #bd922b;
+  border-radius: 12px;
+}
+.start-rules {
+  color: var(--ic-green-dark);
+  background: transparent !important;
+  border: 0;
+  text-decoration: underline;
+}
+
+/* Modais, histórico e mensagens. */
+.log { background: #f4ecd9 !important; }
+.message { color: var(--ic-green-dark); }
+.player-name, .leaf { color: var(--ic-green-dark); }
+.enemy-name { color: var(--ic-red); }
+.action-block-popup {
+  color: #fffaf0;
+  background: #b94f43 !important;
+  border: 2px solid #913a32;
+  border-radius: 14px;
+}
+.enemy-action-popup {
+  color: var(--ic-ink);
+  background: var(--ic-paper) !important;
+  border: 2px solid var(--ic-orange);
+  border-radius: 14px;
+}
+.modal {
+  color: var(--ic-ink);
+  background: var(--ic-paper) !important;
+  border: 2px solid var(--ic-line);
+  border-radius: 16px;
+}
+.modal h1, .modal h2, .modal h3 { color: var(--ic-green-dark); }
+.tip {
+  color: var(--ic-ink);
+  background: var(--ic-paper) !important;
+  border: 2px solid var(--ic-turquoise);
+  border-radius: 12px;
+}
+.tip b { color: var(--ic-green-dark); }
+
+/* Efeitos decorativos viram feedback simples, sem brilho ou filtros. */
+.card::after, .btn::before, .action::before, .mp-btn::before { display: none !important; }
+.card, .btn, .action, .mp-btn { text-shadow: none; }
+.fx-energy-ring, .fx-glitter, .fx-dust { box-shadow: none !important; }
+.leaf-token { filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Mobile: conserva o fluxo atual e apenas adapta os mesmos componentes. */
+@media (max-width: 900px) {
+  body { overflow: auto; }
+  .start-menu { align-items: flex-start; overflow-y: auto; }
+  .start-menu-card { margin: auto 0; }
+  .battle-main { border-radius: 14px; }
+}
