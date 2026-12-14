@@ -613,7 +613,7 @@ function applyGuestAction(action) {
       if (validMove(pi) && p.std > 0) harvest(pi);
       break;
     case 'secondMove':
-      if (validMove(pi) && p.std > 0 && p.moves < 2) {
+      if (validMove(pi) && p.std > 0 && p.moves < 2 && hasAvailableMove(pi)) {
         p.std--; p.moves += 1; state.selectedField = null;
         log(`${p.name} trocou a ação padrão por mais um movimento.`);
         render();
