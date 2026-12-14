@@ -973,7 +973,12 @@ function installTouchDrag() {
   }, { passive: false });
   function moveGhost(e) {
     if (!drag) return;
-    drag.ghost.style.transform = `translate3d(${e.clientX - drag.ghost.offsetWidth / 2}px, ${e.clientY - drag.ghost.offsetHeight / 2}px, 0)`;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    const tiltX = Math.max(-16, Math.min(16, -dy * .28));
+    const tiltY = Math.max(-20, Math.min(20, dx * .35));
+    const tiltZ = Math.max(-8, Math.min(8, dx * .1));
+    drag.ghost.style.transform = `translate3d(${e.clientX - drag.ghost.offsetWidth / 2}px, ${e.clientY - drag.ghost.offsetHeight / 2}px, 55px) perspective(1100px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) rotateZ(${tiltZ}deg) scale(1.08)`;
     document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
     let target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.slot, #hand');
     if (target) target.classList.add('drag-over');
