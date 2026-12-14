@@ -551,7 +551,10 @@ function attack(pi, a, t) {
   const d = CARDS[a.key];
   p.std--;
   FX.boardState('fx-attack', 700);
-  FX.slash(document.querySelector('#pf0 .card'), document.querySelector('#ef0 .card') || document.querySelector('#eb0 .card'));
+  const visibleCards = Array.from(document.querySelectorAll('.card[data-card-id]'));
+  const attackerElement = visibleCards.find(el => el.dataset.cardId === a.id);
+  const targetElement = visibleCards.find(el => el.dataset.cardId === t.id);
+  FX.slash(attackerElement, targetElement);
 
   let damage = Math.max(0, a.atk);
   if (a.key === 'besouro' && a.hp <= Math.ceil(a.maxHp / 2)) damage *= 2;
