@@ -1884,3 +1884,377 @@ html,body{background:#080d0a!important;color:var(--night-text)!important}
  .right-sidebar .hand-panel{grid-row:4!important}
  .center-controls{grid-row:5!important}
 }
+
+
+/* =====================================================================
+   3.4.1 — DESKTOP GRID REPAIR
+   A regra antiga fixava cada fileira em 122–188px e deixava o flex
+   centralizar conteúdo maior que o tabuleiro. Agora as seis zonas usam
+   linhas explícitas e proporcionais ao espaço realmente disponível.
+   Este bloco só atua em desktop; o layout mobile permanece intacto.
+   ===================================================================== */
+@media (min-width: 901px) {
+  html, body {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden !important;
+  }
+
+  .root {
+    display: grid !important;
+    grid-template-columns: clamp(190px, 15vw, 248px) minmax(0, 1fr) clamp(250px, 19vw, 320px) !important;
+    grid-template-rows: minmax(0, 1fr) 104px !important;
+    gap: 10px !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 10px !important;
+    overflow: hidden !important;
+    align-items: stretch !important;
+  }
+
+  .left-sidebar {
+    grid-column: 1 !important;
+    grid-row: 1 / 3 !important;
+    display: flex !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .right-sidebar {
+    grid-column: 3 !important;
+    grid-row: 1 / 3 !important;
+    display: flex !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  /* Tabuleiro em seis linhas reais: HUD, Banco, Frente, centro,
+     Frente e Banco. Nenhuma linha pode invadir a seguinte. */
+  .battle-main {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows:
+      32px
+      minmax(0, 1fr)
+      minmax(0, 1fr)
+      minmax(72px, .58fr)
+      minmax(0, 1fr)
+      minmax(0, 1fr) !important;
+    align-content: stretch !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    justify-items: stretch !important;
+    gap: 6px !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 10px 14px !important;
+    overflow: hidden !important;
+  }
+
+  .battle-main > .enemy-hud {
+    display: flex !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 4px 10px !important;
+    overflow: hidden !important;
+    gap: 10px !important;
+  }
+
+  .battle-main > .field-row {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 30px !important;
+    gap: clamp(14px, 2vw, 30px) !important;
+    flex: none !important;
+    transform: none !important;
+    overflow: visible !important;
+  }
+
+  .battle-main > .enemy-bank-row { grid-column: 1 !important; grid-row: 2 !important; }
+  .battle-main > .enemy-front-row { grid-column: 1 !important; grid-row: 3 !important; }
+  .battle-main > .player-front-row { grid-column: 1 !important; grid-row: 5 !important; }
+  .battle-main > .player-bank-row { grid-column: 1 !important; grid-row: 6 !important; }
+
+  .battle-main .row-label {
+    left: 2px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    font-size: 9px !important;
+    opacity: .9;
+  }
+
+  /* Slots escalam com a altura da fileira disponível, não com a largura
+     da tela. Isso impede que o tamanho fixo do hotfix anterior os empilhe. */
+  .battle-main .slot,
+  .battle-main .slot.fronte {
+    display: flex !important;
+    position: relative !important;
+    width: auto !important;
+    height: min(100%, clamp(108px, 17vh, 156px)) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    aspect-ratio: 84 / 118 !important;
+    flex: 0 1 auto !important;
+    align-self: center !important;
+    overflow: visible !important;
+  }
+
+  .battle-main .slot > .card,
+  .battle-main .slot.fronte > .card,
+  .battle-main .card.fronte-card {
+    width: calc(100% - 8px) !important;
+    height: calc(100% - 8px) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: calc(100% - 8px) !important;
+    max-height: calc(100% - 8px) !important;
+    margin: auto !important;
+    flex: 0 1 auto !important;
+  }
+
+  /* Natureza, turno e cemitério ficam alinhados em uma única faixa. */
+  .battle-main > .center-zone {
+    grid-column: 1 !important;
+    grid-row: 4 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    align-items: center !important;
+    justify-items: center !important;
+    width: min(560px, 76%) !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    flex: none !important;
+    gap: clamp(12px, 2vw, 28px) !important;
+    overflow: visible !important;
+  }
+
+  .battle-main .center-zone .natureza,
+  .battle-main .center-zone .cemiterio {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    height: min(100%, 104px) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    aspect-ratio: 84 / 118 !important;
+    flex: 0 1 auto !important;
+    overflow: visible !important;
+  }
+
+  .battle-main .center-zone .natureza { grid-column: 1 !important; }
+  .battle-main .center-zone .turn { grid-column: 2 !important; }
+  .battle-main .center-zone .cemiterio { grid-column: 3 !important; }
+
+  .battle-main .center-zone .pile {
+    width: min(78%, 70px) !important;
+    height: 82% !important;
+    aspect-ratio: 84 / 118 !important;
+    transform: none !important;
+  }
+
+  .battle-main .center-zone .pile-card {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .battle-main .center-zone .pile-label {
+    bottom: -15px !important;
+    white-space: nowrap;
+  }
+
+  .battle-main .center-zone .turn {
+    min-width: 78px !important;
+    padding: 8px 12px !important;
+    text-align: center !important;
+    align-self: center !important;
+  }
+
+  /* Barra de status e ações: mais alta e com dois andares de botões. */
+  .center-controls {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    position: static !important;
+    inset: auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(185px, .72fr) minmax(0, 1.9fr) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: 104px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+  }
+
+  .center-controls > .center-status,
+  .center-controls > .center-actions {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .center-status {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 7px 9px !important;
+  }
+
+  .center-status .message {
+    min-height: 16px !important;
+    padding: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .center-status .player-hud {
+    display: grid !important;
+    grid-template-columns: auto auto minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 2px !important;
+  }
+
+  .center-status .player-name { font-size: 10px !important; }
+  .center-status .small { grid-column: 1 / -1 !important; font-size: 8px !important; }
+  .center-status .token-row { min-width: 0 !important; max-width: 100% !important; overflow: hidden !important; }
+  .center-status .leaf-token { width: 17px !important; height: 17px !important; flex-basis: 17px !important; }
+
+  .center-actions {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: 16px repeat(2, minmax(32px, 1fr)) !important;
+    align-items: stretch !important;
+    align-content: stretch !important;
+    gap: 5px !important;
+    padding: 6px 8px !important;
+  }
+
+  .center-actions .action-summary {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-height: 0 !important;
+    padding: 0 0 3px !important;
+    font-size: 9px !important;
+  }
+
+  .center-actions .action-summary b { font-size: 10px !important; }
+  .center-actions .action-group { display: contents !important; }
+  .center-actions .action-header { display: none !important; }
+  .center-actions .actions,
+  .center-actions .target-actions { display: contents !important; }
+
+  .center-actions .action {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 32px !important;
+    padding: 5px 6px !important;
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    white-space: normal !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Mão em grade, com cartas de tamanho consistente. */
+  .right-sidebar .hand-panel {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .right-sidebar .hand-carousel {
+    min-height: 0 !important;
+    height: 0 !important;
+    flex: 1 1 0 !important;
+    overflow: auto !important;
+  }
+
+  .right-sidebar .hand {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: max-content !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-items: center !important;
+    gap: 12px 8px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 5px !important;
+  }
+
+  .right-sidebar .hand .card {
+    width: min(100%, 124px) !important;
+    min-width: 0 !important;
+    max-width: 124px !important;
+    height: auto !important;
+    aspect-ratio: 84 / 118 !important;
+    flex: 0 1 auto !important;
+  }
+
+  /* Informações da carta selecionada devem ficar disponíveis sem cobrir a mão. */
+  .right-sidebar .card-inspector {
+    flex: 0 0 auto !important;
+    max-height: 34% !important;
+    overflow: auto !important;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 820px) {
+  .root { grid-template-rows: minmax(0, 1fr) 96px !important; }
+  .battle-main {
+    grid-template-rows: 28px minmax(0, 1fr) minmax(0, 1fr) minmax(64px, .52fr) minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 5px !important;
+    padding: 7px 12px !important;
+  }
+  .battle-main .slot,
+  .battle-main .slot.fronte {
+    height: min(100%, clamp(92px, 15vh, 132px)) !important;
+  }
+  .center-controls { height: 96px !important; }
+  .center-actions { gap: 4px !important; padding: 5px 7px !important; }
+  .center-actions .action { font-size: 9px !important; padding: 4px !important; }
+}
