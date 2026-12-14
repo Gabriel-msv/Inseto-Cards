@@ -1,5 +1,6 @@
 'use strict';
 const WebSocket = require('ws');
+const http = require('http');
 const PORT = Number(process.env.PORT || 10000);
 const rooms = new Map();
 const clients = new Map();
@@ -24,7 +25,16 @@ function cleanup(ws){
   clients.delete(ws);
 }
 
-const wss=new WebSocket.Server({port:PORT});
+const httpServer = http.createServer((req,res) => {
+  if (req.url === '/health' || req.url === '/') {
+    const body = JSON.stringify({ service: 'inseto-cards-multiplayer', status: 'ok', rooms: rooms.size, clients: clients.size });
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    return res.end(body);
+  }
+  res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+  res.end('Not found');
+});
+const wss=new WebSocket.Server({server:httpServer});
 wss.on('connection',ws=>{
   ws.on('message',raw=>{
     let msg;try{msg=JSON.parse(raw.toString())}catch{return send(ws,{type:'error',message:'Mensagem inválida.'})}
@@ -73,6 +83,6 @@ wss.on('connection',ws=>{
   ws.on('error',()=>{});
 });
 
-wss.on('listening',()=>console.log(`Inseto Cards multiplayer server ouvindo na porta ${PORT}`));
+httpServer.listen(PORT, '0.0.0.0', () => console.log(`Inseto Cards multiplayer server ouvindo na porta ${PORT}`));
 process.on('SIGTERM',()=>wss.close(()=>process.exit(0)));
 process.on('SIGINT',()=>wss.close(()=>process.exit(0)));
