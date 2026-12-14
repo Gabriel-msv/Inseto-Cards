@@ -325,7 +325,7 @@
   }
 
   function boot() {
-    if (!window.gsap || !window.FX || typeof window.render !== 'function') {
+    if (!window.gsap || !window.FX || !window.InsetoMotion || typeof window.render !== 'function') {
       setTimeout(boot, 80);
       return;
     }
