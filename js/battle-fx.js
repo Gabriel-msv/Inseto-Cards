@@ -29,8 +29,6 @@
       }
       this.wrapRender();
       this.wrapGameFX();
-      this.refreshCards();
-      this.refreshSelection();
       this.installCardMotion();
       this.installPointerFX();
       this.installStateMotion();
@@ -45,22 +43,19 @@
       const self = this;
       const wrapped = function (...args) {
         const before = new Map();
-        $('.card[data-card-id]').forEach(el => {
+        $$('.card[data-card-id]').forEach(el => {
           const r = el.getBoundingClientRect();
-          before.set(el.dataset.cardId, { x:r.left, y:r.top, w:r.width, h:r.height, parent:el.parentElement, element:el });
+          before.set(el.dataset.cardId, { x:r.left, y:r.top, w:r.width, h:r.height, parent:el.parentElement });
         });
         const result = original.apply(this, args);
         requestAnimationFrame(() => {
           if (reduced()) return;
-          const after = new Map();
-          $('.card[data-card-id]').forEach(el => after.set(el.dataset.cardId, el));
-          after.forEach((el, id) => {
-            const old = before.get(id);
+          $$('.card[data-card-id]').forEach(el => {
+            const old = before.get(el.dataset.cardId);
             const r = el.getBoundingClientRect();
             if (!old) self.cardEnter(el);
             else if (Math.abs(old.x-r.left)>2 || Math.abs(old.y-r.top)>2 || old.parent !== el.parentElement) self.cardFLIP(el, old, r);
           });
-          before.forEach((old, id) => { if (!after.has(id)) self.cardLeave(old); });
           self.refreshCards();
           self.refreshSelection();
         });
@@ -75,12 +70,10 @@
       const fromBottom = el.getBoundingClientRect().top > innerHeight * .58;
       const tl = g.timeline({ defaults:{ overwrite:'auto' } });
       tl.fromTo(el,
-        { autoAlpha:0, z:-170, y:fromBottom?42:-34, scale:.58, rotateX:fromBottom?22:-18, rotateZ:(Math.random()*18-9), rotateY:fromBottom?-78:78, filter:'blur(9px) brightness(1.7)' },
-        { autoAlpha:1, z:24, y:-3, scale:1.06, rotateX:0, rotateZ:0, rotateY:0, filter:'blur(0px) brightness(1)', duration:.72, ease:'back.out(1.55)', clearProps:'filter' }
+        { autoAlpha:0, y:fromBottom?42:-34, scale:.58, rotateZ:(Math.random()*18-9), rotateY:fromBottom?-24:24, filter:'blur(9px) brightness(1.7)' },
+        { autoAlpha:1, y:0, scale:1, rotateZ:0, rotateY:0, filter:'blur(0px) brightness(1)', duration:.72, ease:'back.out(1.55)', clearProps:'filter' }
       );
-      tl.to(el, { z:0, y:0, scale:1, duration:.4, ease:'elastic.out(1,.48)' });
-      const art = el.querySelector('.card-art-wrap');
-      if (art) tl.fromTo(art, { z:38, scale:1.18, rotateY:8 }, { z:18, scale:1, rotateY:0, duration:.82, ease:'power3.out' }, '<');
+      tl.fromTo(el.querySelector('.card-art-wrap'), { scale:1.2, rotate:2 }, { scale:1, rotate:0, duration:.82, ease:'power3.out' }, '<');
       this.spark(el, 12, 42);
     },
 
@@ -94,41 +87,10 @@
       this.spark(el, 8, 30);
     },
 
-    cardLeave(old) {
-      const g = gs();
-      if (!g || reduced() || !old || !old.element) return;
-      const ghost = old.element.cloneNode(true);
-      ghost.classList.remove('selected', 'dragging', 'enemy-card');
-      ghost.classList.add('fx-card-leave');
-      ghost.removeAttribute('data-card-id');
-      Object.assign(ghost.style, {
-        position:'fixed', left:old.x+'px', top:old.y+'px',
-        width:old.w+'px', height:old.h+'px', margin:'0',
-        pointerEvents:'none', zIndex:'1800', transformOrigin:'50% 50%'
-      });
-      const layer=$('#fxLayer');
-      if (!layer) return;
-      layer.appendChild(ghost);
-      g.set(ghost,{transformPerspective:1100,transformStyle:'preserve-3d',force3D:true});
-      const destination=$('.cemiterio .pile') || $('.cemiterio');
-      if (!destination) {
-        g.to(ghost,{autoAlpha:0,scale:.2,duration:.3,onComplete:()=>ghost.remove()});
-        return;
-      }
-      const ax=old.x+old.w/2, ay=old.y+old.h/2;
-      const r=destination.getBoundingClientRect();
-      const bx=r.left+r.width/2, by=r.top+r.height/2;
-      g.timeline({onComplete:()=>ghost.remove()})
-        .to(ghost,{x:(bx-ax)*.42,y:(by-ay)*.42-24,z:125,rotateY:155,rotateX:-12,rotateZ:7,scale:.82,duration:.24,ease:'power3.out'})
-        .to(ghost,{x:bx-ax,y:by-ay,z:-60,rotateY:360,rotateX:0,rotateZ:-8,scale:.16,autoAlpha:0,duration:.42,ease:'power3.in'});
-      this.spark(ghost,10,28);
-    },
     refreshCards() {
-      const g = gs();
-      $('.card').forEach(el => {
+      $$('.card').forEach(el => {
         if (!el.dataset.motionReady) {
           el.dataset.motionReady = '1';
-          if (g) g.set(el, { transformPerspective: 1100, transformStyle: 'preserve-3d', transformOrigin: '50% 50%' });
           this.cardInteraction(el);
         }
         this.startHypnoticSway(el);
@@ -164,20 +126,19 @@
 
     cardInteraction(el) {
       const g = gs(); if (!g || reduced()) return;
-      g.set(el, { transformPerspective: 1100, transformStyle: 'preserve-3d', transformOrigin: '50% 50%' });
       const coarse = matchMedia?.('(pointer: coarse)').matches;
       if (!coarse) {
         el.addEventListener('pointermove', e => {
           if (el.classList.contains('dragging')) return;
           const r = el.getBoundingClientRect();
           const px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
-          g.to(el,{ rotation:0, rotateY:px*22, rotateX:-py*19, z:34, x:px*5, y:py*4, scale:1.06, duration:.2, ease:'power3.out' });
+          g.to(el,{ rotation:0, rotateY:px*15, rotateX:-py*14, x:px*5, y:py*4, scale:1.055, duration:.25, ease:'power3.out' });
           const art=el.querySelector('.card-art');
           if(art) g.to(art,{x:px*7,y:py*5,scale:1.06,duration:.28,ease:'power2.out'});
         });
         el.addEventListener('pointerleave',()=>this.releaseCard(el));
       } else {
-        el.addEventListener('pointerdown',()=>g.to(el,{rotation:0,rotateX:7,rotateY:-9,z:78,scale:1.08,y:-9,boxShadow:'0 22px 38px rgba(0,0,0,.58), 0 0 0 2px rgba(232,199,91,.72)',duration:.14,ease:'power3.out'}),{passive:true});
+        el.addEventListener('pointerdown',()=>g.to(el,{rotation:0,scale:1.065,y:-6,duration:.12,ease:'power2.out'}),{passive:true});
         el.addEventListener('pointerup',()=>this.releaseCard(el),{passive:true});
         el.addEventListener('pointercancel',()=>this.releaseCard(el),{passive:true});
       }
@@ -185,13 +146,13 @@
 
     releaseCard(el) {
       const g=gs(); if(!g || reduced()) return;
-      g.to(el,{rotation:0,rotateX:0,rotateY:0,rotationZ:0,z:0,x:0,y:0,scale:1,boxShadow:'',duration:.48,ease:'elastic.out(1,.45)',clearProps:'transform' });
+      g.to(el,{rotation:0,rotateX:0,rotateY:0,x:0,y:0,scale:1,duration:.55,ease:'elastic.out(1,.42)' });
       const art=el.querySelector('.card-art');
       if(art) g.to(art,{x:0,y:0,scale:1,duration:.5,ease:'elastic.out(1,.45)' });
     },
 
     wrapGameFX() {
-      const base = window.InsetoGameFX;
+      const base = window.FX;
       if (!base || base.__motion203) return;
       base.__motion203 = true;
       const boardState = base.boardState.bind(base);
@@ -222,7 +183,7 @@
       const g=gs(); if(!g) return;
       const main=$('.battle-main');
       if(main) g.timeline().to(main,{x:-5,rotateZ:-.18,duration:.045,ease:'power4.out'}).to(main,{x:5,rotateZ:.18,duration:.06}).to(main,{x:-2,rotateZ:-.06,duration:.05}).to(main,{x:0,rotateZ:0,duration:.11,ease:'elastic.out(1,.5)'});
-      const cards=$('#pf0 .card, #ef0 .card, #pb0 .card, #pb1 .card, #pb2 .card, #eb0 .card, #eb1 .card, #eb2 .card');
+      const cards=$$('.pf0 .card,.ef0 .card,.pb0 .card,.eb0 .card,.eb1 .card,.eb2 .card');
       if(cards.length) g.fromTo(cards,{scale:1},{scale:1.045,duration:.1,stagger:.014,yoyo:true,repeat:1,ease:'power2.inOut'});
       this.shockwave($('.board'), 'coral');
     },
@@ -235,14 +196,10 @@
 
     summon() {
       const g=gs(); if(!g) return;
-      const targets=$('#pf0 .card, #pb0 .card, #pb1 .card, #pb2 .card');
-      if(!targets.length) return;
-      g.fromTo(targets,
-        {z:-24,scale:.9,rotateX:10,rotateY:-12,rotateZ:-2},
-        {z:20,scale:1.045,rotateX:0,rotateY:0,rotateZ:0,duration:.34,stagger:.035,ease:'back.out(1.8)',clearProps:'filter'}
-      );
-      const target=targets[targets.length-1];
-      this.energy(target); this.spark(target,24,80); this.rune(target);
+      const target=$('.pf0 .card, .pb0 .card, .pb1 .card, .pb2 .card');
+      if(!target) return;
+      g.timeline().fromTo(target,{scale:.38,rotateZ:-16,rotateY:-30,filter:'brightness(2.4) saturate(1.8)'},{scale:1.13,rotateZ:3,rotateY:0,duration:.3,ease:'back.out(2.2)'}).to(target,{scale:1,rotateZ:0,filter:'brightness(1)',duration:.5,ease:'elastic.out(1,.48)',clearProps:'filter'});
+      this.energy(target); this.spark(target,32,95); this.rune(target);
     },
 
     move() {
@@ -377,8 +334,8 @@
 
     selected(el,on) {
       const g=gs();if(!g)return;
-      if(on) g.timeline().to(el,{scale:1.075,y:-9,z:64,rotateX:-5,rotateY:0,rotateZ:0,duration:.16,ease:'power3.out'}).to(el,{boxShadow:'0 0 0 2px rgba(216,255,125,.8), 0 0 32px rgba(125,245,156,.35)',duration:.2}).to(el,{rotateZ:1.2,yoyo:true,repeat:3,duration:.16,ease:'sine.inOut'});
-      else g.to(el,{scale:1,y:0,z:0,rotateX:0,rotateY:0,rotateZ:0,boxShadow:'none',duration:.38,ease:'elastic.out(1,.45)'});
+      if(on) g.timeline().to(el,{scale:1.07,y:-7,rotateZ:0,duration:.16,ease:'power2.out'}).to(el,{boxShadow:'0 0 0 2px rgba(216,255,125,.8), 0 0 32px rgba(125,245,156,.35)',duration:.2}).to(el,{rotateZ:1.2,yoyo:true,repeat:3,duration:.16,ease:'sine.inOut'});
+      else g.to(el,{scale:1,y:0,rotateZ:0,boxShadow:'none',duration:.35,ease:'back.out(1.6)'});
     },
 
     dropReady(el,on) {
@@ -401,7 +358,7 @@
 
     installCardMotion() {
       // Drag visual feedback — não interfere no sistema de drag existente.
-      document.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c&&!reduced()){const g=gs();g&&g.to(c,{rotation:0,rotateX:10,rotateY:-14,z:85,scale:1.1,y:-12,duration:.16,ease:'power3.out',boxShadow:'0 24px 40px rgba(0,0,0,.58)'});this.spark(c,10,35);}},true);
+      document.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c&&!reduced()){const g=gs();g&&g.to(c,{rotation:0,scale:1.08,y:-10,duration:.16,ease:'power2.out'});this.spark(c,10,35);}},true);
       document.addEventListener('dragend',e=>{const c=e.target.closest('.card');if(c)this.releaseCard(c);},true);
     },
 
@@ -436,7 +393,7 @@
     }
   };
 
-  const boot=()=>{ if(window.gsap && window.InsetoGameFX && typeof window.render==='function') { try { FX.boot(); } catch(error) { console.error('Inseto Cards: animações desativadas por segurança.', error); } } else setTimeout(boot,50); };
+  const boot=()=>{ if(window.gsap && window.FX && typeof window.render==='function') FX.boot(); else setTimeout(boot,50); };
   boot();
   window.InsetoMotion=FX;
 })();
