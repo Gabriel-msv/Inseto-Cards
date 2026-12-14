@@ -192,7 +192,7 @@ const DECK_KEYS = Object.keys(CARDS); // catálogo completo atual, uma cópia de
 // 2. ESTADO DA PARTIDA
 // Guarda jogadores, baralho, cemitério, turno e seleção do jogador.
 // ================================================================
-const APP_VERSION = '3.5.9'; // versão cumulativa: catálogo, combate, efeitos e UX.
+const APP_VERSION = '3.6.0'; // versão cumulativa: catálogo, combate, efeitos e UX.
 const state = { started: false, over: false, round: 1, turn: 'player', deck: [], grave: [], players: [null, null], selected: null, selectedField: null, targetMode: null, log: [], skip: [false, false], tie: false, vagaReveal: null };
 function P(name, bot = false) { return { name, bot, leaves: 5, hand: [], front: null, bank: [null, null, null], moves: 1, std: 1, passiveBuy: false, adubo: 0, antiSteal: 0, revealed: 0 }; }
 function card(key, owner) { let c = CARDS[key]; return { id: Math.random().toString(36).slice(2), key, owner, atk: c.atk ?? 0, hp: c.hp ?? 0, maxHp: c.hp ?? 0, baseAtk: c.atk ?? 0, baseHp: c.hp ?? 0, damage: 0, buffs: [], equipment: [], activeTurns: 0, poison: 0, poisonTurns: 0, root: 0, skipAttack: 0, reload: 0, protectedOnce: key === 'louva', barataUsed: false, mel: false, customAbility: null, copiedKey: null, debuffNext: false, bonusAtk: 0, bonusHp: 0, passiveAtkBonus: 0, passiveHpBonus: 0, debuffAtk: 0, lupa: 0, teia: 0, effectMarks: [] }; }
@@ -260,7 +260,15 @@ function winCheck() {
     state.over = true;
     let winner = allInsectsGone(1) ? 0 : 1;
     if (typeof MP !== 'undefined' && MP.active && typeof showRevengeOffer === 'function') showRevengeOffer();
-    else showModal(`<div class="win">${winner === 0 ? 'VOCÊ VENCEU!' : 'BOT VENCEU!'}</div><p>Condição: todas as cartas inseto do adversário foram derrotadas e ele não conseguiu comprar outra carta com 3 folhas.</p>`);
+    else if (state.players[1]?.bot && winner === 0) {
+      showModal(`<div class="win">VOCÊ VENCEU!</div><p>Você derrotou o BOT e venceu o Duelo Botânico.</p><button class="btn btn-primary" id="returnToMenuBtn" type="button"><i class="bi bi-house-door-fill" aria-hidden="true"></i> VOLTAR AO MENU</button>`);
+      document.getElementById('returnToMenuBtn')?.addEventListener('click', () => {
+        document.getElementById('overlay').style.display = 'none';
+        state.started = false;
+        state.selected = null; state.selectedField = null; state.targetMode = null;
+        document.getElementById('startMenu')?.classList.remove('is-hidden');
+      });
+    } else showModal(`<div class="win">BOT VENCEU!</div><p>Condição: todas as cartas inseto do adversário foram derrotadas e ele não conseguiu comprar outra carta com 3 folhas.</p>`);
     return true;
   }
   return false;
