@@ -134,7 +134,6 @@ const CARDS = {
   lupa: { name: 'Lupa', cost: 3, type: 'effect', emoji: '🔎', cond: 'Ativado', ability: 'Por 3 rodadas, dá 2 dano ao alvo escolhido a cada rodada.' },
   teia: { name: 'Teia', cost: 3, type: 'effect', emoji: '🕸️', cond: 'Ativado', ability: 'Impede a carta alvo de atacar no próximo turno.' },
   veneno: { name: 'Veneno', cost: 3, type: 'effect', equip: true, emoji: '☠️', cond: 'Equipável', ability: '+1 dano por ataque durante 2 turnos.' },
-  ninho: { name: 'Ninho', cost: 4, type: 'effect', emoji: '🪺', cond: 'Ativado', ability: 'Invoca uma carta Larva grátis direto no Banco de quem usou.' },
   propolis: { name: 'Própolis', cost: 3, type: 'effect', equip: true, emoji: '🍯', cond: 'Equipável', ability: 'Remove qualquer efeito de veneno (dano contínuo) da carta equipada.' },
   formigueiro: { name: 'Formigueiro', cost: 3, type: 'effect', emoji: '🏠', cond: 'Ativado', ability: 'As folhas de quem usou não podem ser roubadas por 3 rodadas.' }
 };
@@ -162,7 +161,6 @@ const CARD_IMAGES = {
   formigaRainha: 'assets/cards/formigaRainha.jpg',
   formigaVermelha: 'assets/cards/formigaVermelha.jpg',
   formigueiro: 'assets/cards/formigueiro.jpg',
-  ninho: 'assets/cards/ninho.jpg',
   gafanhoto: 'assets/cards/gafanhoto.jpg',
   grilo: 'assets/cards/grilo.jpg',
   inseticida: 'assets/cards/inseticida.jpg',
@@ -192,7 +190,7 @@ const DECK_KEYS = Object.keys(CARDS); // catálogo completo atual, uma cópia de
 // 2. ESTADO DA PARTIDA
 // Guarda jogadores, baralho, cemitério, turno e seleção do jogador.
 // ================================================================
-const APP_VERSION = '3.6.4'; // versão cumulativa: catálogo, combate, efeitos e UX.
+const APP_VERSION = '3.6.5'; // versão cumulativa: catálogo, combate, efeitos e UX.
 const state = { started: false, over: false, round: 1, turn: 'player', deck: [], grave: [], players: [null, null], selected: null, selectedField: null, targetMode: null, log: [], skip: [false, false], tie: false, vagaReveal: null };
 function P(name, bot = false) { return { name, bot, leaves: 5, hand: [], front: null, bank: [null, null, null], moves: 1, std: 1, passiveBuy: false, adubo: 0, antiSteal: 0, revealed: 0 }; }
 function card(key, owner) { let c = CARDS[key]; return { id: Math.random().toString(36).slice(2), key, owner, atk: c.atk ?? 0, hp: c.hp ?? 0, maxHp: c.hp ?? 0, baseAtk: c.atk ?? 0, baseHp: c.hp ?? 0, damage: 0, buffs: [], equipment: [], activeTurns: 0, poison: 0, poisonTurns: 0, root: 0, skipAttack: 0, reload: 0, protectedOnce: key === 'louva', barataUsed: false, mel: false, customAbility: null, copiedKey: null, debuffNext: false, bonusAtk: 0, bonusHp: 0, passiveAtkBonus: 0, passiveHpBonus: 0, debuffAtk: 0, lupa: 0, teia: 0, effectMarks: [] }; }
@@ -218,20 +216,31 @@ function init() {
   document.getElementById('start').disabled = true; startTurn(0); render()
 }
 function drawOpeningHand(pi) {
-  // Cada jogador começa com 3 cartas e pelo menos 1 inseto.
+  // Cada jogador recebe 3 cartas, com pelo menos 1 inseto garantido.
   for (let i = 0; i < 3; i++) drawRaw(pi);
   const p = state.players[pi];
   if (!p || p.hand.some(insect)) return;
-  // Se as três cartas forem efeitos, troca uma delas por um inseto ainda no baralho.
-  const insectIndex = state.deck.findIndex(key => CARDS[key] && CARDS[key].type !== 'effect');
-  if (insectIndex >= 0 && p.hand.length) {
-    const effectIndex = p.hand.findIndex(c => !insect(c));
-    if (effectIndex >= 0) {
-      const [insectKey] = state.deck.splice(insectIndex, 1);
-      const [discarded] = p.hand.splice(effectIndex, 1);
-      state.deck.push(discarded.key);
-      p.hand.push(card(insectKey, pi));
-    }
+
+  // Se a mão vier só com efeitos, substitui um deles por um inseto
+  // retirado do baralho. A carta substituída volta ao fundo do baralho.
+  const insectIndex = state.deck.findIndex(key =>
+    Object.prototype.hasOwnProperty.call(CARDS, key) &&
+    CARDS[key].type !== 'effect'
+  );
+  const effectIndex = p.hand.findIndex(c => !insect(c));
+
+  if (insectIndex !== -1 && effectIndex !== -1) {
+    const [insectKey] = state.deck.splice(insectIndex, 1);
+    const [effectCard] = p.hand.splice(effectIndex, 1);
+    state.deck.unshift(effectCard.key);
+    p.hand.push(card(insectKey, pi));
+  }
+
+  // Proteção adicional: nunca inicia uma partida com uma mão composta
+  // exclusivamente por efeitos. Se o catálogo mudar e não houver insetos
+  // disponíveis, a inicialização falha explicitamente em vez de sortear errado.
+  if (p.hand.length && !p.hand.some(insect)) {
+    throw new Error('Não foi possível garantir um inseto na mão inicial.');
   }
 }
 function handLimit(pi) { return 6; }
@@ -691,11 +700,6 @@ function activateEffect(pi, idx, zone, slot) {
   const bankSlot = requestedSlot >= 0 ? requestedSlot : p.bank.findIndex(x => !x);
   if (bankSlot < 0) { if (pi === 0) blockAction(`Não há espaço no Banco para ${d.name}.`); return false; }
   p.leaves -= d.cost; p.hand.splice(idx, 1); state.targetMode = null; if (pi === 0) state.selected = null;
-  if (c.key === 'ninho') {
-    p.bank[bankSlot] = card('larvas', pi);
-    log(`${p.name} usou Ninho e colocou uma Larva grátis no Banco.`);
-    state.grave.push(c); p.std--; refreshPassiveStats(); render(); endTurnIfBlocked(pi); return true;
-  }
   c.activeTurns = c.key === 'adubo' ? 4 : c.key === 'formigueiro' ? 3 : 0;
   p.bank[bankSlot] = c;
   if (c.key === 'adubo') p.adubo = 4;
