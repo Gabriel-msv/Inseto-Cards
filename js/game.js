@@ -192,7 +192,7 @@ const DECK_KEYS = Object.keys(CARDS); // catálogo completo atual, uma cópia de
 // 2. ESTADO DA PARTIDA
 // Guarda jogadores, baralho, cemitério, turno e seleção do jogador.
 // ================================================================
-const APP_VERSION = '3.6.2'; // versão cumulativa: catálogo, combate, efeitos e UX.
+const APP_VERSION = '3.6.3'; // versão cumulativa: catálogo, combate, efeitos e UX.
 const state = { started: false, over: false, round: 1, turn: 'player', deck: [], grave: [], players: [null, null], selected: null, selectedField: null, targetMode: null, log: [], skip: [false, false], tie: false, vagaReveal: null };
 function P(name, bot = false) { return { name, bot, leaves: 5, hand: [], front: null, bank: [null, null, null], moves: 1, std: 1, passiveBuy: false, adubo: 0, antiSteal: 0, revealed: 0 }; }
 function card(key, owner) { let c = CARDS[key]; return { id: Math.random().toString(36).slice(2), key, owner, atk: c.atk ?? 0, hp: c.hp ?? 0, maxHp: c.hp ?? 0, baseAtk: c.atk ?? 0, baseHp: c.hp ?? 0, damage: 0, buffs: [], equipment: [], activeTurns: 0, poison: 0, poisonTurns: 0, root: 0, skipAttack: 0, reload: 0, protectedOnce: key === 'louva', barataUsed: false, mel: false, customAbility: null, copiedKey: null, debuffNext: false, bonusAtk: 0, bonusHp: 0, passiveAtkBonus: 0, passiveHpBonus: 0, debuffAtk: 0, lupa: 0, teia: 0, effectMarks: [] }; }
@@ -212,18 +212,26 @@ function blockAction(text) {
   blockAction.timer = setTimeout(() => popup.classList.remove('is-visible'), 1800);
 }
 function init() {
-  state.started = true; state.over = false; state.round = 1; state.turn = 'player'; state.grave = []; state.selected = null; state.selectedField = null; state.targetMode = null; state.skip = [false, false]; state.vagaReveal = null; state.players = [P((document.getElementById('name').value || 'Jogador').trim() || 'Jogador'), P('BOT', true)]; state.deck = [...DECK_KEYS].sort(() => Math.random() - .5); drawOpeningHand(0); drawOpeningHand(1); log('Partida iniciada. Mão inicial: 3 cartas.'); document.getElementById('enemyName').textContent = 'BOT';// ================================================================
+  state.started = true; state.initialized = false; state.over = false; state.round = 1; state.turn = 'player'; state.grave = []; state.selected = null; state.selectedField = null; state.targetMode = null; state.skip = [false, false]; state.vagaReveal = null; state.players = [P((document.getElementById('name').value || 'Jogador').trim() || 'Jogador'), P('BOT', true)]; state.deck = [...DECK_KEYS].sort(() => Math.random() - .5); drawOpeningHand(0); drawOpeningHand(1); state.initialized = true; log('Partida iniciada. Mão inicial: 3 cartas (com ao menos 1 inseto por jogador).'); document.getElementById('enemyName').textContent = 'BOT';// ================================================================
   // EVENTOS DA INTERFACE
   // ================================================================
   document.getElementById('start').disabled = true; startTurn(0); render()
 }
 function drawOpeningHand(pi) {
-  // Mantém as 3 cartas iniciais, mas garante ao menos um inseto para
-  // que a condição de vitória não encerre a partida no primeiro render.
+  // Cada jogador começa com 3 cartas e pelo menos 1 inseto.
   for (let i = 0; i < 3; i++) drawRaw(pi);
   const p = state.players[pi];
-  while (p && !p.hand.some(insect) && p.hand.length < handLimit(pi) && state.deck.length) {
-    drawRaw(pi);
+  if (!p || p.hand.some(insect)) return;
+  // Se as três cartas forem efeitos, troca uma delas por um inseto ainda no baralho.
+  const insectIndex = state.deck.findIndex(key => CARDS[key] && CARDS[key].type !== 'effect');
+  if (insectIndex >= 0 && p.hand.length) {
+    const effectIndex = p.hand.findIndex(c => !insect(c));
+    if (effectIndex >= 0) {
+      const [insectKey] = state.deck.splice(insectIndex, 1);
+      const [discarded] = p.hand.splice(effectIndex, 1);
+      state.deck.push(discarded.key);
+      p.hand.push(card(insectKey, pi));
+    }
   }
 }
 function handLimit(pi) { return 6; }
@@ -248,7 +256,7 @@ function drawCost(pi) {
 }
 function drawFree(pi, n) { for (let i = 0; i < n; i++) { let c = drawRaw(pi); if (c) log(`${state.players[pi].name} recebeu ${CARDS[c.key].name} grátis.`); else if (state.players[pi]?.hand.length >= handLimit(pi)) { log(`${state.players[pi].name} está com a mão cheia (6 cartas).`); break; } else break; } }
 function countField(pi) { const p = state.players[pi]; return p ? fieldCards(pi).filter(insect).length : 0 }
-function allInsectsGone(pi) { const p = state.players[pi]; return !p.hand.some(insect) && !insect(p.front) && !p.bank.some(insect) }
+function allInsectsGone(pi) { const p = state.players[pi]; return !!p && p.hand.length > 0 && !p.hand.some(insect) && !insect(p.front) && !p.bank.some(insect) }
 function mandatoryInsectDraw(pi) {
   let p = state.players[pi];
   if (countField(pi) || p.hand.some(insect)) return false;
@@ -260,6 +268,8 @@ function mandatoryInsectDraw(pi) {
   return bought;
 }
 function winCheck() {
+  // Nunca avaliar vitória durante a distribuição/inicialização da partida.
+  if (!state.started || !state.initialized || !Array.isArray(state.players) || state.players.length !== 2 || state.players.some(p => !p)) return false;
   renderGrave();
   let recoveredPlayer = mandatoryInsectDraw(0);
   let recoveredBot = mandatoryInsectDraw(1);
