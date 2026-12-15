@@ -54,15 +54,14 @@
   function sync(){render();$('#edSide').textContent='JOGAR COMO '+(active===0?'LADO A':'LADO B')+' · '+activePlayer().name;}
   function updateOwner(pi){const p=state.players[pi];for(const c of [...p.hand,p.front,...p.bank].filter(Boolean))c.owner=pi;}
   function open(){
-    if(!state.started || !state.players?.[0] || !state.players?.[1]){
-      state.started=true;state.initialized=true;state.over=false;state.round=1;state.turn=0;state.grave=[];
-      state.players=[P('LADO A',false),P('LADO B',false)];
-      state.deck=[...DECK_KEYS].sort(()=>Math.random()-.5);
-      drawOpeningHand(0);drawOpeningHand(1);
-      state.log=[];log('INSETO LAB: sandbox iniciado.');startTurn(0);
-    } else {state.over=false;state.players.forEach(p=>p.bot=false);state.turn=0;}
-    active=0;activePlayer().name='LADO A';state.players[1].name='LADO B';$('#name').value='LADO A';$('#enemyName').textContent='LADO B';$('#startMenu')?.classList.add('is-hidden');
-    refreshSelect();shell.classList.add('open');sync();say('Sandbox ativo: ambos os lados são humanos. Selecione um lado no controle 01.');
+    state.started=true;state.initialized=true;state.over=false;state.round=1;state.turn=0;state.grave=[];state.selected=null;state.selectedField=null;state.targetMode=null;state.skip=[false,false];
+    state.players=[P('LADO A',false),P('LADO B',false)];
+    state.deck=[...DECK_KEYS].sort(()=>Math.random()-.5);
+    drawOpeningHand(0);drawOpeningHand(1);state.initialized=true;state.log=[];
+    state.players[0].name='LADO A';state.players[1].name='LADO B';
+    log('INSETO LAB: sandbox iniciado.');startTurn(0);
+    active=0;$('#name').value='LADO A';$('#enemyName').textContent='LADO B';$('#startMenu')?.classList.add('is-hidden');
+    refreshSelect();shell.classList.add('open');sync();say('Sandbox novo: ambos os lados são humanos. Selecione um lado no controle 01.');
   }
   function swapSides(){
     state.players.reverse();active=1-active;
