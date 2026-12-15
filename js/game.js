@@ -192,7 +192,7 @@ const DECK_KEYS = Object.keys(CARDS); // catálogo completo atual, uma cópia de
 // 2. ESTADO DA PARTIDA
 // Guarda jogadores, baralho, cemitério, turno e seleção do jogador.
 // ================================================================
-const APP_VERSION = '3.6.3'; // versão cumulativa: catálogo, combate, efeitos e UX.
+const APP_VERSION = '3.6.4'; // versão cumulativa: catálogo, combate, efeitos e UX.
 const state = { started: false, over: false, round: 1, turn: 'player', deck: [], grave: [], players: [null, null], selected: null, selectedField: null, targetMode: null, log: [], skip: [false, false], tie: false, vagaReveal: null };
 function P(name, bot = false) { return { name, bot, leaves: 5, hand: [], front: null, bank: [null, null, null], moves: 1, std: 1, passiveBuy: false, adubo: 0, antiSteal: 0, revealed: 0 }; }
 function card(key, owner) { let c = CARDS[key]; return { id: Math.random().toString(36).slice(2), key, owner, atk: c.atk ?? 0, hp: c.hp ?? 0, maxHp: c.hp ?? 0, baseAtk: c.atk ?? 0, baseHp: c.hp ?? 0, damage: 0, buffs: [], equipment: [], activeTurns: 0, poison: 0, poisonTurns: 0, root: 0, skipAttack: 0, reload: 0, protectedOnce: key === 'louva', barataUsed: false, mel: false, customAbility: null, copiedKey: null, debuffNext: false, bonusAtk: 0, bonusHp: 0, passiveAtkBonus: 0, passiveHpBonus: 0, debuffAtk: 0, lupa: 0, teia: 0, effectMarks: [] }; }
@@ -588,7 +588,7 @@ function attack(pi, a, t) {
   if (a.key === 'cupim') clearBuffs(t);
   if (a.key === 'gafanhoto') steal(pi, 1);
   fieldCards(pi).filter(x => x.key === 'grilo').forEach(() => { p.leaves = Math.min(15, p.leaves + 1); animateLeafDelta(pi, 1, document.getElementById(pi===0?'playerLeafTokens':'enemyLeafTokens')); });
-  if (a.key === 'escorpiao') { t.poison = 1; t.poisonTurns = Math.max(t.poisonTurns, 2); }
+  if (a.key === 'escorpiao' && t.key !== 'bichoPau') { t.poison = 1; t.poisonTurns = Math.max(t.poisonTurns, 2); }
   if (a.key === 'aranha' && !isImmuneRoot(t)) { t.root = Math.max(t.root, 1); t.effectMarks ||= []; if (!t.effectMarks.includes('aranha')) t.effectMarks.push('aranha'); }
   if (a.key === 'centopeia' && t.hp <= t.maxHp / 2 && !isImmuneRoot(t)) { t.root = Math.max(t.root, 2); t.effectMarks ||= []; if (!t.effectMarks.includes('centopeia')) t.effectMarks.push('centopeia'); }
   if (a.key === 'meganeura') a.reload = 2; // bloqueia o próximo turno do próprio inseto
@@ -664,7 +664,6 @@ function defeat(owner, c, killer) {
     state.grave.push(c);
     if (c.key === 'cigarra') { const defeatedPi = p === state.players[0] ? 0 : 1; state.skip[1 - defeatedPi] = true; }
     if (c.key === 'ovos') drawFree(p === state.players[0] ? 0 : 1, 2);
-    if (c.key === 'formigaVermelha') { const killerCard = state.players[killer]?.front; if (killerCard) { killerCard.bonusAtk++; killerCard.bonusHp++; } }
     if (c.key === 'mosquito') { const killerCard = state.players[killer]?.front; if (killerCard) killerCard.hp = Math.min(killerCard.maxHp, killerCard.hp + 2); }
     if (c.key === 'percevejo') { const killerCard = state.players[killer]?.front; if (killerCard) killerCard.hp = killerCard.maxHp; }
     const pi = p === state.players[0] ? 0 : 1;
@@ -672,6 +671,7 @@ function defeat(owner, c, killer) {
     if (ally.bank.some(x => x && x.key === 'rainhaAbelha')) drawFree(pi, 1);
     if (fieldCards(pi).some(x => x.key === 'joaninha')) fieldCards(pi).filter(x => x !== c).forEach(x => { x.hp = Math.min(x.maxHp, x.hp + 1); });
     const killerCard = state.players[killer]?.front;
+    if (killerCard?.key === 'formigaVermelha') { killerCard.bonusAtk++; killerCard.bonusHp++; log('Formiga Vermelha ficou mais forte ao derrotar um inimigo (+1 ATK e +1 HP).'); }
     if (killer === pi && killerCard?.key === 'varejeira') { const s = state.players[killer].bank.findIndex(x => !x); if (s >= 0) { state.players[killer].bank[s] = card('larvas', killer); log('A Varejeira colocou uma Larva no Banco.'); } }
     if (killer === pi && killerCard?.key === 'vespa') killerCard.debuffNext = true;
     if (killer === pi && killerCard?.key === 'maribondo') { killerCard.customAbility = d.ability; killerCard.copiedKey = c.key; log(`Maribondo copiou a habilidade de ${d.name}.`); }
@@ -1153,7 +1153,7 @@ document.getElementById('mpRulesBtn')?.addEventListener('click', event => {
   rules();
 });
 function rules() { showModal(`<h2>INSETO CARDS — REGRAS</h2><ul><li>2 jogadores; cada um tem 1 Fronte, 3 Banco e mão própria. Natureza e Cemitério são compartilhados.</li><li>Cada turno: 1 Movimento + 1 Ação Padrão. Você pode abrir mão da Padrão para ganhar um segundo Movimento.</li><li>Movimento: invocar carta, mover campo, trocar a posição de dois insetos aliados por arraste ou devolver carta sem dano à mão.</li><li>Padrão: atacar, colher +1, vender, ou comprar da Natureza por 3 folhas.</li><li>Começo: 5 folhas e 3 cartas. A partir da rodada 2: +1 folha automática. Limite de 15 folhas e 6 cartas na mão.</li><li>Combate é mútuo. O Fronte só pode atacar Banco se o Fronte inimigo estiver vazio, exceto Meganeura.</li><li>Vitória: eliminar todos os insetos da mão e do campo inimigo; efeitos não contam.</li></ul><h3 style="color:var(--amber);margin:10px 0 5px">Decisões necessárias para a implementação</h3><p>Venda = +1 folha; Vaga-lume revela 2 cartas aleatórias da mão do inimigo em um pop-up; empate técnico = se ambos zerarem na mesma resolução, a partida termina empatada. A mão inicial foi fixada em 3, conforme as simulações mencionadas no GDD.</p><p class="small" style="margin-top:10px">O baralho usa as 41 cartas atualmente disponíveis, uma cópia de cada.</p>`) }
-document.getElementById('start').onclick = init; document.getElementById('restart').onclick = () => { document.getElementById('start').disabled = false; init() }; document.getElementById('rules').onclick = rules; document.getElementById('draw').onclick = playerDraw; document.getElementById('harvest').onclick = () => harvest(0); document.getElementById('attackBtn').onclick = attackPlayer; document.getElementById('secondMove').onclick = secondMove; document.getElementById('returnBtn').onclick = returnSelected; document.getElementById('sell').onclick = sellSelected; document.getElementById('end').onclick = () => { if (validMove(0)) endTurn(0) }; document.getElementById('modalClose').onclick = () => document.getElementById('overlay').style.display = 'none';
+document.getElementById('start').onclick = init; document.getElementById('restart').onclick = () => { state.started = false; state.over = false; state.selected = null; state.selectedField = null; state.targetMode = null; document.getElementById('overlay').style.display = 'none'; document.getElementById('start').disabled = false; document.getElementById('startMenu')?.classList.remove('is-hidden'); msg('Partida abandonada. Escolha como deseja jogar.'); }; document.getElementById('rules').onclick = rules; document.getElementById('draw').onclick = playerDraw; document.getElementById('harvest').onclick = () => harvest(0); document.getElementById('attackBtn').onclick = attackPlayer; document.getElementById('secondMove').onclick = secondMove; document.getElementById('returnBtn').onclick = returnSelected; document.getElementById('sell').onclick = sellSelected; document.getElementById('end').onclick = () => { if (validMove(0)) endTurn(0) }; document.getElementById('modalClose').onclick = () => document.getElementById('overlay').style.display = 'none';
 document.addEventListener('click', e => { hideEnemyActions(); if(e.target.closest('.card,button,input,.action,.start-menu,.card-inspector')) return; state.selected=null; state.selectedField=null; state.targetMode=null; hideTip(); if(state.started) render(); }); document.addEventListener('keydown', e => { hideEnemyActions(); if(e.key==='Escape'){ state.selected=null; state.selectedField=null; state.targetMode=null; hideTip(); if(state.started) render(); } });
 renderLeafTokens('playerLeafTokens', 5); renderLeafTokens('enemyLeafTokens', 5);
 document.querySelector('.version-badge').textContent = `v${APP_VERSION}`;
